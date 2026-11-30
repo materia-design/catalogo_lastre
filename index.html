@@ -258,7 +258,7 @@ textarea{min-height:44px;resize:vertical}
  .shh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.shh b{font-size:15px}
  .sheet .gi{font-size:15px;padding:11px 12px}
 }
-</style>
+.gmain{min-width:0;display:flex;flex-direction:column;gap:16px}.gmain>.cols3{margin:0}@media(min-width:1024px){.gmain>.cols3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gmain>.cols3>.panel:first-child{grid-column:1/-1}}</style>
 </head>
 <body>
 <div class="hbo" id="hbO" hidden></div><aside class="hbd" id="hbD" hidden aria-label="Portfolio clienti"><div class="hbt"><h3>PORTFOLIO CLIENTI</h3><button id="hbX" class="x0" aria-label="Chiudi">✕</button></div><div id="pfBody"></div></aside>
@@ -300,16 +300,10 @@ textarea{min-height:44px;resize:vertical}
    <button id="undo">Annulla</button><button id="new">Nuovo</button>
   </div>
  </div>
- <div class="gwrap"><aside class="gside" id="gSide" aria-label="Filtri lastre"></aside><div class="figwrap">
+ <div class="gwrap"><aside class="gside" id="gSide" aria-label="Filtri lastre"></aside><div class="gmain"><div class="figwrap">
  <div class="fig" id="fig"><svg id="cut" role="img" aria-label="Esploso del materasso"></svg><svg id="fxdefs" width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true" focusable="false"><defs id="fxd"></defs></svg><img id="spr" alt="" aria-hidden="true" style="position:absolute;left:0;top:0;display:none;pointer-events:none;transform-origin:0 0"><canvas id="anc" aria-hidden="true" style="position:absolute;left:0;top:0;display:none;pointer-events:none;transform-origin:0 0"></canvas><svg id="lab" aria-hidden="true" style="pointer-events:none;will-change:transform"></svg><svg id="labl" aria-hidden="true" style="pointer-events:none;will-change:transform"></svg><svg id="labx" aria-hidden="true" style="position:absolute;left:0;top:0;display:none;pointer-events:none;transform-origin:0 0;overflow:visible"></svg>
 <div class="exvw" id="exvw"><div class="exv tpw none" id="tpv" aria-label="Distanza tra gli strati del topper"><svg class="cap" viewBox="0 0 40 20" aria-hidden="true"><defs><path id="tpArc" d="M7.5 19.5 A12.5 12.5 0 0 1 32.5 19.5"/></defs><text><textPath href="#tpArc" startOffset="50%" text-anchor="middle">TOPPER</textPath></text></svg><button id="tpP" aria-label="Aumenta distanza tra gli strati del topper" title="Più distanza nel topper">+</button><div class="trk" id="tpT" role="slider" tabindex="0" aria-label="Distanza tra gli strati del topper" aria-valuemin="0" aria-valuemax="250" aria-valuenow="0"><div class="fil" id="tpF"></div><div class="kn" id="tpK"></div></div><button id="tpM" aria-label="Riduci distanza tra gli strati del topper" title="Meno distanza nel topper">−</button><span class="tip" id="tpTip">0%</span></div><div class="exv lsw" id="exv" aria-label="Distanza tra le lastre"><svg class="cap" viewBox="0 0 40 20" aria-hidden="true"><defs><path id="lsArc" d="M7.5 19.5 A12.5 12.5 0 0 1 32.5 19.5"/></defs><text><textPath href="#lsArc" startOffset="50%" text-anchor="middle">LASTRA</textPath></text></svg><button id="exP" aria-label="Aumenta distanza tra le lastre" title="Più distanza">+</button><div class="trk" id="exT" role="slider" tabindex="0" aria-label="Distanza tra le lastre nell'esploso" aria-valuemin="40" aria-valuemax="250" aria-valuenow="100"><div class="fil" id="exF"></div><div class="kn" id="exK"></div></div><button id="exM" aria-label="Riduci distanza tra le lastre" title="Meno distanza">−</button><svg class="ico" viewBox="0 0 18 18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 4h12M3 9h12M3 14h12"/><path d="M9 5.5v2M9 10.5v2" stroke-width="1.2"/></g></svg><span class="tip" id="exTip">100%</span></div></div><div class="zoom" id="zoomBar"><button id="zOut" aria-label="Riduci zoom">−</button><span id="zPct">100%</span><button id="zIn" aria-label="Aumenta zoom">+</button><button id="zFit" aria-label="Adatta" title="Adatta alla vista">⤢</button></div></div>
- </div></div>
- <div class="ovl" id="ovl" hidden><div class="ovb"><div class="ph"><b id="ovT">Immagine PNG</b><button id="ovX" aria-label="Chiudi">✕</button></div><p class="note" id="ovN">Tieni premuto o clic destro sull'immagine e scegli "Salva immagine".</p><img id="ovI" alt="Anteprima PNG del materasso"></div></div>
- <p class="note">Peso imbottitura calcolato da volume × densità, fodera esclusa: è una stima.</p>
-</section>
-
-<section class="band" style="padding-top:0">
- <div class="cols3">
+ </div><div class="cols3">
   <div class="panel">
    <h2>Strati</h2>
    <div id="layers"></div>
@@ -341,11 +335,17 @@ textarea{min-height:44px;resize:vertical}
    </div>
    <div class="btns" style="margin-top:8px"><button class="pri" id="save2">Salva</button><span class="note" id="saveMsg" style="margin:0;align-self:center"></span></div>
   </div>
- </div>
- <div class="panel desc" id="descPanel">
+ </div><div class="panel desc" id="descPanel">
   <div class="ph"><h2>Descrizione commerciale</h2><div class="btns"><div class="seg" role="group" aria-label="Ambito descrizione"><button id="dLas" aria-pressed="false">Lastra</button><button id="dFin" aria-pressed="true">Prodotto finito</button></div><button id="dNew" title="Genera un'altra versione">↻ Rigenera</button><button id="dAI" hidden>✨ Scrivi con Claude</button><button class="pri" id="dCopy">Copia</button><span class="note" id="dSt" style="margin:0;align-self:center"></span></div></div>
   <div class="dout" id="dOut" contenteditable="true" spellcheck="false" aria-label="Descrizione commerciale, modificabile"></div>
- </div>
+ </div></div></div>
+ <div class="ovl" id="ovl" hidden><div class="ovb"><div class="ph"><b id="ovT">Immagine PNG</b><button id="ovX" aria-label="Chiudi">✕</button></div><p class="note" id="ovN">Tieni premuto o clic destro sull'immagine e scegli "Salva immagine".</p><img id="ovI" alt="Anteprima PNG del materasso"></div></div>
+ <p class="note">Peso imbottitura calcolato da volume × densità, fodera esclusa: è una stima.</p>
+</section>
+
+<section class="band" style="padding-top:0">
+ 
+ 
 </section>
 <div class="toast" id="toast"></div>
 
