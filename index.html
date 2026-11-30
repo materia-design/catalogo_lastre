@@ -238,10 +238,31 @@ textarea{min-height:44px;resize:vertical}
 #aL,#aRr{box-sizing:border-box!important;width:36px!important;height:36px!important;min-width:36px!important;max-width:36px!important;min-height:36px!important;flex:0 0 36px!important;padding:0!important;margin:0;border-radius:50%!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:0!important;aspect-ratio:1/1;overflow:hidden}
 #aL .ri,#aRr .ri,#aR .ri{flex:none;display:block;width:20px!important;height:20px!important;margin:0!important}
 @media(max-width:900px){#aR{box-sizing:border-box!important;width:36px!important;height:36px!important;min-width:36px!important;max-width:36px!important;min-height:36px!important;flex:0 0 36px!important;padding:0!important;border-radius:50%!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;line-height:0!important}#aR .sm{display:inline-flex!important;align-items:center;justify-content:center}}
-.dlL{margin-right:8px}.dlL .dlm{left:0;right:auto}.dlL .dlmsg{left:0;right:auto}.dlL .dlb{width:40px!important;height:40px!important;min-width:40px!important;padding:0!important;border-radius:50%!important;display:inline-flex;align-items:center;justify-content:center}</style>
+.dlL{margin-right:8px}.dlL .dlm{left:0;right:auto}.dlL .dlmsg{left:0;right:auto}.dlL .dlb{width:40px!important;height:40px!important;min-width:40px!important;padding:0!important;border-radius:50%!important;display:inline-flex;align-items:center;justify-content:center}
+.hsv{display:none!important}
+.gwrap{display:grid;grid-template-columns:250px minmax(0,1fr);gap:16px;align-items:start}
+.gside{border:1px solid var(--line);border-radius:14px;padding:12px;position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto;background:var(--bg)}
+.gside .h,.sheet .h{font-size:10.5px;font-weight:700;letter-spacing:.1em;color:var(--mute);margin:12px 4px 6px}
+.gtg{display:flex;background:var(--soft);border-radius:999px;padding:3px}.gtg button{flex:1;border:0;background:none;min-height:30px;border-radius:999px;font-weight:600;font-size:13px}.gtg button.on{background:var(--navy);color:#fff}
+.gi{display:flex;width:100%;border:0;background:none;text-align:left;padding:7px 10px;border-radius:8px;font-size:13.5px;min-height:0;gap:8px;align-items:center;justify-content:flex-start}.gi:hover{background:var(--soft)}.gi.on{background:var(--navy);color:#fff}.gi.sel{background:#eef1f7;font-weight:700}.gi span{margin-left:auto;opacity:.6;font-size:12px}.gi i{width:9px;height:9px;border-radius:3px;flex:none}.gi.tp{color:#c96a06}.gi.tp.sel{background:#fff7ee}
+.gcat{display:flex;gap:6px;flex-wrap:wrap;margin:8px 2px 0}.gcat button{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:12px;min-height:0;background:none}.gcat button.on{border-color:var(--navy);font-weight:700}
+.dock,.shO,.sheet{display:none}
+@media(max-width:1023px){
+ .gwrap{display:block}.gside{display:none}
+ .dock{display:flex;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 20px));background:var(--navy);border-radius:22px;padding:8px;gap:6px;z-index:70;box-shadow:0 16px 36px rgba(16,24,40,.28)}
+ .dock button{flex:1;min-width:0;border:0;background:none;color:#c9d0de;border-radius:14px;padding:6px 2px;font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:0}
+ .dock button b{color:#fff;font-size:12.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dock button.on{background:rgba(255,255,255,.13)}.dock button.or b{color:#ffb15c}
+ body{padding-bottom:96px}
+ .shO:not([hidden]){display:block;position:fixed;inset:0;background:rgba(16,24,40,.35);z-index:80}
+ .sheet:not([hidden]){display:block;position:fixed;left:0;right:0;bottom:0;max-height:72vh;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;z-index:81;padding:14px 14px calc(18px + env(safe-area-inset-bottom));box-shadow:0 -10px 30px rgba(16,24,40,.2)}
+ .shh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.shh b{font-size:15px}
+ .sheet .gi{font-size:15px;padding:11px 12px}
+}
+</style>
 </head>
 <body>
 <div class="hbo" id="hbO" hidden></div><aside class="hbd" id="hbD" hidden aria-label="Portfolio clienti"><div class="hbt"><h3>PORTFOLIO CLIENTI</h3><button id="hbX" class="x0" aria-label="Chiudi">✕</button></div><div id="pfBody"></div></aside>
+<nav class="dock" id="dock" aria-label="Scelta lastra"></nav><div class="shO" id="shO" hidden></div><section class="sheet" id="sheet" hidden><div class="shh"><b id="shT"></b><button class="x0" id="shX" aria-label="Chiudi">✕</button></div><div id="shB"></div></section>
 <header class="band">
  <h1 class="sr">Layra</h1>
  <button type="button" id="hbBtn" class="hbb" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
@@ -279,10 +300,10 @@ textarea{min-height:44px;resize:vertical}
    <button id="undo">Annulla</button><button id="new">Nuovo</button>
   </div>
  </div>
- <div class="figwrap">
+ <div class="gwrap"><aside class="gside" id="gSide" aria-label="Filtri lastre"></aside><div class="figwrap">
  <div class="fig" id="fig"><svg id="cut" role="img" aria-label="Esploso del materasso"></svg><svg id="fxdefs" width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true" focusable="false"><defs id="fxd"></defs></svg><img id="spr" alt="" aria-hidden="true" style="position:absolute;left:0;top:0;display:none;pointer-events:none;transform-origin:0 0"><canvas id="anc" aria-hidden="true" style="position:absolute;left:0;top:0;display:none;pointer-events:none;transform-origin:0 0"></canvas><svg id="lab" aria-hidden="true" style="pointer-events:none;will-change:transform"></svg><svg id="labl" aria-hidden="true" style="pointer-events:none;will-change:transform"></svg><svg id="labx" aria-hidden="true" style="position:absolute;left:0;top:0;display:none;pointer-events:none;transform-origin:0 0;overflow:visible"></svg>
 <div class="exvw" id="exvw"><div class="exv tpw none" id="tpv" aria-label="Distanza tra gli strati del topper"><svg class="cap" viewBox="0 0 40 20" aria-hidden="true"><defs><path id="tpArc" d="M7.5 19.5 A12.5 12.5 0 0 1 32.5 19.5"/></defs><text><textPath href="#tpArc" startOffset="50%" text-anchor="middle">TOPPER</textPath></text></svg><button id="tpP" aria-label="Aumenta distanza tra gli strati del topper" title="Più distanza nel topper">+</button><div class="trk" id="tpT" role="slider" tabindex="0" aria-label="Distanza tra gli strati del topper" aria-valuemin="0" aria-valuemax="250" aria-valuenow="0"><div class="fil" id="tpF"></div><div class="kn" id="tpK"></div></div><button id="tpM" aria-label="Riduci distanza tra gli strati del topper" title="Meno distanza nel topper">−</button><span class="tip" id="tpTip">0%</span></div><div class="exv lsw" id="exv" aria-label="Distanza tra le lastre"><svg class="cap" viewBox="0 0 40 20" aria-hidden="true"><defs><path id="lsArc" d="M7.5 19.5 A12.5 12.5 0 0 1 32.5 19.5"/></defs><text><textPath href="#lsArc" startOffset="50%" text-anchor="middle">LASTRA</textPath></text></svg><button id="exP" aria-label="Aumenta distanza tra le lastre" title="Più distanza">+</button><div class="trk" id="exT" role="slider" tabindex="0" aria-label="Distanza tra le lastre nell'esploso" aria-valuemin="40" aria-valuemax="250" aria-valuenow="100"><div class="fil" id="exF"></div><div class="kn" id="exK"></div></div><button id="exM" aria-label="Riduci distanza tra le lastre" title="Meno distanza">−</button><svg class="ico" viewBox="0 0 18 18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 4h12M3 9h12M3 14h12"/><path d="M9 5.5v2M9 10.5v2" stroke-width="1.2"/></g></svg><span class="tip" id="exTip">100%</span></div></div><div class="zoom" id="zoomBar"><button id="zOut" aria-label="Riduci zoom">−</button><span id="zPct">100%</span><button id="zIn" aria-label="Aumenta zoom">+</button><button id="zFit" aria-label="Adatta" title="Adatta alla vista">⤢</button></div></div>
- </div>
+ </div></div>
  <div class="ovl" id="ovl" hidden><div class="ovb"><div class="ph"><b id="ovT">Immagine PNG</b><button id="ovX" aria-label="Chiudi">✕</button></div><p class="note" id="ovN">Tieni premuto o clic destro sull'immagine e scegli "Salva immagine".</p><img id="ovI" alt="Anteprima PNG del materasso"></div></div>
  <p class="note">Peso imbottitura calcolato da volume × densità, fodera esclusa: è una stima.</p>
 </section>
@@ -1731,6 +1752,10 @@ const svOpen=o=>{$('saved').hidden=!o;$('svDDb').setAttribute('aria-expanded',o)
 $('svDDb').onclick=e=>{e.stopPropagation();catOpen(false);linOpen(false);svOpen($('saved').hidden)};
 document.addEventListener('click',e=>{if(!e.target.closest('#svDD'))svOpen(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape')svOpen(false)});
 window.loadModel=m=>{push();S=clone(m);delete S._cl;all()};
+window.LX={st:()=>({CAT,LIN,CATS,S,LINALL,LINNONE}),models:()=>{try{return JSON.parse(localStorage.getItem('sp-mb-models'))||[]}catch(e){return[]}},linesOf:l=>linesOf(l),
+ setCat:c=>{CAT=c;LIN=LINALL;try{localStorage.setItem('sp-mb-cat',CAT);localStorage.setItem('sp-mb-lin',LIN)}catch(x){}renderCat();renderSaved()},
+ setLin:v=>{LIN=v;try{localStorage.setItem('sp-mb-lin',LIN)}catch(x){}renderSaved()},tops:()=>topperList(),curTop:()=>curTopper(),setTop:n=>setTopper(n)};
+{const _rs=renderSaved;renderSaved=function(){const r=_rs.apply(this,arguments);try{window.navRefresh&&navRefresh()}catch(e){}return r}}
 $('saved').addEventListener('click',e=>{let list=[];try{list=JSON.parse(localStorage.getItem('sp-mb-models'))||[]}catch(x){}
  const ld=e.target.closest('[data-load]');if(ld){push();const keep=curTopper();S=clone(list[+ld.dataset.load]);if(keep&&!S.topper&&!curTopper())S.layers=topperLayers(keep).concat(S.layers);svOpen(false);all();toast('Modello caricato')}
  if(e.target.dataset.del){e.stopPropagation();const i=+e.target.dataset.del;if(!e.target.dataset.sure){e.target.dataset.sure=1;e.target.textContent='Sicura?';setTimeout(renderSaved,2500);return}
@@ -2150,6 +2175,38 @@ document.getElementById('dlMenu').addEventListener('click',e=>{const b=e.target.
   const dl=t.closest('[data-del]');if(dl){if(!confirm('Eliminare questo cliente dal portfolio?'))return;const id=+dl.dataset.del;try{await api.rest('clienti?id=eq.'+id,{m:'DELETE',auth:1});CL=CL.filter(x=>x.id!==id);render()}catch(x){alert('Non eliminato: '+x.message)}return}
   const op=t.closest('[data-open]');if(op){const m=models().find(x=>K(x)===op.dataset.open);if(m&&window.loadModel){window.loadModel(m);show(false)}return}
   const tg=t.closest('[data-tog]');if(tg){OPEN=OPEN===+tg.dataset.tog?null:+tg.dataset.tog;render()}});}
+
+// ===== Navigazione lastre: barra laterale (computer) e barra in basso (tablet/telefono) =====
+{const G=id=>document.getElementById(id),E=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ const CTG=[['SINERGY',['Nature','Tech','Fresh','Ergo']],['AIRSPRING',['Nature','Tech','Fresh','Ergo']],['LATEX EXPERIENCE',[]],['EVO (basi + topper)',[]]],CTGK=new Set();CTG.forEach(([c,s])=>s.length?s.forEach(x=>CTGK.add(c+' '+x)):CTGK.add(c));
+ let MODE=null;const K=m=>(m.cat||'Magazzino')+'|'+m.name+'|'+(m.code||'');
+ const mode=()=>MODE||(CTGK.has(window.LX.st().LIN)?'cat':'mag');
+ const data=()=>{const X=window.LX,st=X.st(),M=X.models().filter(m=>(m.cat||'Magazzino')===st.CAT&&!m.topper),lines=X.linesOf(X.models()).filter(n=>!CTGK.has(n)),cnt=n=>M.filter(m=>m.linea===n).length;
+  const inLin=M.filter(m=>st.LIN===st.LINALL||(st.LIN===st.LINNONE?!m.linea:m.linea===st.LIN)).sort((a,b)=>a.name.localeCompare(b.name,'it'));return{X,st,M,lines,cnt,inLin}};
+ const col=m=>{const l=(m.layers||[]).find(x=>!x.tp)||(m.layers||[])[0];return l&&l.c||'#ccc'};
+ const isCur=(m,st)=>m.name===st.S.name&&(m.code||'')===(st.S.code||'');
+ function secOrigin(d){return `<div class="gtg"><button data-mode="mag" class="${mode()==='mag'?'on':''}">Magazzino</button><button data-mode="cat" class="${mode()==='cat'?'on':''}">Catalogo</button></div>`+
+  (mode()==='mag'&&d.st.CATS.length>1?`<div class="gcat">${d.st.CATS.map(c=>`<button data-cat="${E(c)}" class="${c===d.st.CAT?'on':''}">${E(c)}</button>`).join('')}</div>`:'')}
+ function secLines(d){if(mode()==='cat')return CTG.map(([c,sub])=>sub.length?`<div class="h">${E(c)}</div>`+sub.map(x=>{const k=c+' '+x;return `<button class="gi ${d.st.LIN===k?'on':''}" data-lin="${E(k)}">${E(x)}<span>${d.cnt(k)}</span></button>`}).join(''):`<button class="gi ${d.st.LIN===c?'on':''}" data-lin="${E(c)}">${E(c)}<span>${d.cnt(c)}</span></button>`).join('');
+  return `<button class="gi ${d.st.LIN===d.st.LINALL?'on':''}" data-lin="${d.st.LINALL}">Tutte<span>${d.M.length}</span></button>`+d.lines.map(n=>`<button class="gi ${d.st.LIN===n?'on':''}" data-lin="${E(n)}">${E(n)}<span>${d.cnt(n)}</span></button>`).join('')}
+ function secSlabs(d){return d.inLin.length?d.inLin.map(m=>`<button class="gi ${isCur(m,d.st)?'sel':''}" data-k="${E(K(m))}"><i style="background:${col(m)}"></i>${E(m.name)}${m.code?`<span>${E(m.code)}</span>`:''}</button>`).join(''):'<p class="note" style="margin:4px 8px">Nessuna lastra qui.</p>'}
+ function secTop(d){const cur=d.X.curTop(),T=d.X.tops();return `<button class="gi tp ${!cur?'sel':''}" data-top="">Nessun topper</button>`+T.map(t=>`<button class="gi tp ${cur===t.name?'sel':''}" data-top="${E(t.name)}">+ ${E(t.name)}</button>`).join('')}
+ function side(){const d=data();G('gSide').innerHTML=secOrigin(d)+`<div class="h">${mode()==='cat'?'CATALOGO':'LINEE'}</div>`+secLines(d)+`<div class="h">LASTRE</div>`+secSlabs(d)+`<div class="h">TOPPER</div>`+secTop(d)}
+ const linName=(d)=>d.st.LIN===d.st.LINALL?'Tutte':d.st.LIN===d.st.LINNONE?'Senza linea':d.st.LIN;
+ function dock(){const d=data(),cur=d.X.curTop();G('dock').innerHTML=`<button data-sh="o" class="${SH==='o'?'on':''}">Origine<b>${mode()==='cat'?'Catalogo':E(d.st.CAT)}</b></button><button data-sh="l" class="${SH==='l'?'on':''}">Linea<b>${E(linName(d))}</b></button><button data-sh="s" class="${SH==='s'?'on':''}">Lastra<b>${E(d.st.S.name||'—')}</b></button><button data-sh="t" class="or ${SH==='t'?'on':''}">Topper<b>${cur?E(cur.replace(/^Topper\s*/i,'')):'+'}</b></button>`}
+ let SH=null;function sheet(){const d=data(),T={o:'Origine',l:mode()==='cat'?'Catalogo':'Linea',s:'Lastra',t:'Topper'};if(!SH){G('sheet').hidden=true;G('shO').hidden=true;return}
+  G('shT').textContent=T[SH];G('shB').innerHTML=SH==='o'?secOrigin(d):SH==='l'?secLines(d):SH==='s'?secSlabs(d):secTop(d);G('sheet').hidden=false;G('shO').hidden=false}
+ window.navRefresh=()=>{side();dock();if(SH)sheet()};
+ const act=async(e,fromSheet)=>{const b=e.target.closest('button');if(!b)return;const X=window.LX;
+  if(b.dataset.mode){MODE=b.dataset.mode;if(MODE==='mag'&&CTGK.has(X.st().LIN))X.setLin(X.st().LINALL);else navRefresh();return}
+  if(b.dataset.cat){MODE='mag';X.setCat(b.dataset.cat);return}
+  if(b.dataset.lin!=null){X.setLin(b.dataset.lin);if(fromSheet){SH='s';sheet()}return}
+  if(b.dataset.k){const m=X.models().find(x=>K(x)===b.dataset.k);if(m){const keep=X.curTop();window.loadModel(m);if(keep)X.setTop(keep)}if(fromSheet){SH=null;sheet()}return}
+  if(b.dataset.top!=null){X.setTop(b.dataset.top);if(fromSheet){SH=null;sheet()}return}};
+ G('gSide').addEventListener('click',e=>act(e,false));G('shB').addEventListener('click',e=>act(e,true));
+ G('dock').addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(!b)return;SH=SH===b.dataset.sh?null:b.dataset.sh;dock();sheet()});
+ const close=()=>{SH=null;dock();sheet()};G('shX').onclick=close;G('shO').onclick=close;
+ navRefresh()}
 </script>
 </body>
 </html>
