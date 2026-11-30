@@ -258,7 +258,7 @@ textarea{min-height:44px;resize:vertical}
  .shh{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.shh b{font-size:15px}
  .sheet .gi{font-size:15px;padding:11px 12px}
 }
-.gmain{min-width:0;display:flex;flex-direction:column;gap:16px}.gmain>.cols3{margin:0}@media(min-width:1024px){.gmain>.cols3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gmain>.cols3>.panel:first-child{grid-column:1/-1}}@media(min-width:1024px){.band{max-width:none;padding-left:clamp(16px,2.2vw,40px);padding-right:clamp(16px,2.2vw,40px)}.gwrap{grid-template-columns:clamp(240px,17vw,320px) minmax(0,1fr)}}#matBtn{display:none!important}</style>
+.gmain{min-width:0;display:flex;flex-direction:column;gap:16px}.gmain>.cols3{margin:0}@media(min-width:1024px){.gmain>.cols3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.gmain>.cols3>.panel:first-child{grid-column:1/-1}}@media(min-width:1024px){.band{max-width:none;padding-left:clamp(16px,2.2vw,40px);padding-right:clamp(16px,2.2vw,40px)}.gwrap{grid-template-columns:clamp(240px,17vw,320px) minmax(0,1fr)}}#matBtn{display:none!important}#cut.fast [filter]{filter:none!important}#cut.fast [fill^='url(#grain']{display:none}</style>
 </head>
 <body>
 <div class="hbo" id="hbO" hidden></div><aside class="hbd" id="hbD" hidden aria-label="Portfolio clienti"><div class="hbt"><h3>PORTFOLIO CLIENTI</h3><button id="hbX" class="x0" aria-label="Chiudi">✕</button></div><div id="pfBody"></div></aside>
@@ -568,7 +568,7 @@ const DIP=10;const effElev=()=>Math.max(6,elev-DIP*(view==='ex'?(ANIM?ANIM.k:1):
 let S=blank(),hist=[],view='ex',yaw=45,elev=35,Z=1,PX=0,PY=0,lastO='';
 function clampPan(){const W=FW||fig.clientWidth,H=FH||fig.clientHeight,mx=W*(Z-1)/2+W*.25,my=H*(Z-1)/2+H*.25;PX=Math.max(-mx,Math.min(mx,PX));PY=Math.max(-my,Math.min(my,PY))}
 let FAST=false,fastT=0,FW=0,FH=0;const RES=(window.devicePixelRatio||1)>=1.5?.5:.65;
-function live(){window.INTER=performance.now();if(ANIM)finishAnim();else if($('anc').style.display==='block'){cancelAnimationFrame(ANIMR);animOff();$('anc').style.opacity=1}FAST=true;clearTimeout(zIdle);svg.style.willChange='transform';if(!live.r)live.r=requestAnimationFrame(()=>{live.r=0;if(!showSprite())draw()});clearTimeout(fastT);fastT=setTimeout(()=>{FAST=false;if(live.r){cancelAnimationFrame(live.r);live.r=0}hideSprite();draw();svg.style.willChange='auto';SPR.kick()},160)}
+function live(){window.INTER=performance.now();if(ANIM)finishAnim();else if($('anc').style.display==='block'){cancelAnimationFrame(ANIMR);animOff();$('anc').style.opacity=1}FAST=true;svg.classList.add('fast');clearTimeout(zIdle);svg.style.willChange='transform';if(!live.r)live.r=requestAnimationFrame(()=>{live.r=0;if(!showSprite())draw()});clearTimeout(fastT);fastT=setTimeout(()=>{FAST=false;svg.classList.remove('fast');if(live.r){cancelAnimationFrame(live.r);live.r=0}hideSprite();draw();svg.style.willChange='auto';SPR.kick()},160)}
 let shownO='',zIdle=0,LABO='',shownL=null;
 function paint(){const W=FW||fig.clientWidth||1,H=FH||fig.clientHeight||1,cx=W/2,cy=H/2;
  if(shownO!==lastO){svg.innerHTML=lastO;shownO=lastO}
@@ -862,7 +862,7 @@ function draw(){
  const WO=(i,u,v)=>{const p=M(S.layers[i].m).p;return p==='wavetop'?wvAt(u,v)*.55:p==='wave'?wvAt(u,v):p==='wavebase'?wvAt(u,v)*.45:0};
  // profili misurati per singolo strato (pt = bordo superiore, pb = bordo inferiore): scostamenti in cm ogni 0,5 cm lungo la lunghezza (+ = più in basso)
  const prfAt=(a,x)=>{const n=a.length-1,s2=Math.max(0,Math.min(1,x))*n,i=Math.min(n-1,Math.floor(s2)),f2=s2-i;return (+a[i])*(1-f2)+(+a[i+1])*f2};
- const waveLayer=(l,m,z,t,c)=>{const PT=Array.isArray(l.pt)&&l.pt.length>2?l.pt:null,PB=Array.isArray(l.pb)&&l.pb.length>2?l.pb:null,N=PT||PB?380:72,p=m.p,zt=(u,v)=>PT?z+prfAt(PT,rxOf(u,v))*sc:p==='wavetop'?z:z+wvAt(u,v),zb=(u,v)=>PB?z+t+prfAt(PB,rxOf(u,v))*sc:p==='wavebase'?z+t:z+t+wvAt(u,v);
+ const waveLayer=(l,m,z,t,c)=>{const PT=Array.isArray(l.pt)&&l.pt.length>2?l.pt:null,PB=Array.isArray(l.pb)&&l.pb.length>2?l.pb:null,N=PT||PB?(FAST?130:380):72,p=m.p,zt=(u,v)=>PT?z+prfAt(PT,rxOf(u,v))*sc:p==='wavetop'?z:z+wvAt(u,v),zb=(u,v)=>PB?z+t+prfAt(PB,rxOf(u,v))*sc:p==='wavebase'?z+t:z+t+wvAt(u,v);
   let s='';const pd=a=>a.map(pt).join(' ');
   // superficie superiore: piana (con cannette) oppure a fasce che seguono l'onda
   const MB=l.marble?marbleDef():null;if(MB)s+=MB.def;
@@ -1155,7 +1155,7 @@ function draw(){
    const hAt=x=>{if(CR)return crH(x);const e=EL.find(q=>x>=q[0]-1e-6&&x<=q[1]+1e-6);if(!e)return 0;const a=e[0],b=e[1],ty=e[2],w=b-a;
     if(ty==='c'||ty==='f'){const dd=ty==='c'?(D.dc||1):(D.df||.7),q=2*(x-a)/w-1;return dd*(1-Math.sqrt(Math.max(0,1-q*q)))}
     const r=ty==='r'?(D.rr||.85):(D.rp||.35),xx=Math.min(x-a,b-x);if(xx>=r)return 0;const y=r-xx;return r-Math.sqrt(Math.max(0,r*r-y*y))};
-   const SL=D.sl||[],RW=(D.rows||[]).map(w=>w/160),sd=Math.min(t*.8,(D.sd||2.2)*sc),ds=.25,NS=Math.round(190/ds);
+   const SL=D.sl||[],RW=(D.rows||[]).map(w=>w/160),sd=Math.min(t*.8,(D.sd||2.2)*sc),ds=FAST?1:.25,NS=Math.round(190/ds);
    const H=[];for(let k=0;k<=NS;k++)H.push(hAt(Math.min(190,k*ds)));
    const strips=[];for(let k=0;k<NS;k++){const s0=k*ds,s1=s0+ds,h0=H[k],h1=H[k+1];strips.push({s0,s1,h0,h1,y:Q((s0+s1)/380,.5,z)[1]})}
    strips.sort((a,b)=>a.y-b.y);let rs='';const top=lite(c,.05),ink=shade(c,.45),inkL=shade(c,.55);
@@ -1213,7 +1213,7 @@ function draw(){
    const SL=G.sl?G.sl.map(e=>Array.isArray(e)?e:[e]).map(([cm,w,d2,r])=>[cm/190,(w??G.w??.6)/2/Lm,(d2??G.sd??2)*sc,(r??G.r??.4)/Lm,(r??G.r??.4)*sc]):null;
    if(SL){const ddm=Math.max(...SL.map(e=>e[2]));dd2=Math.min(t*.8,ddm)}
    const dd=dd2;
-   const CR=G.cr?[0,...G.cr,Lm].map(v=>v/Lm):null,dep=SL?(rx=>{let m2=0;for(const[x0,hw,d2,rr,rz]of SL){const ds=Math.abs(rx-x0);if(ds<hw){m2=Math.max(m2,d2*Math.pow(Math.max(0,1-Math.pow(ds/hw,4)),.25))}else if(ds<hw+rr){const q=(hw+rr-ds)/rr;m2=Math.max(m2,Math.min(d2,rz*(1-Math.sqrt(Math.max(0,1-q*q)))))}}return Math.min(dd,m2)}):CR?(rx=>{let i=1;while(i<CR.length-1&&CR[i]<rx)i++;const a0=CR[i-1],a1=CR[i],p=(a1-a0)*Lm,fq=(rx-a0)/Math.max(1e-6,a1-a0);return dd*Math.min(1,.35+p/7.5)*(1-Math.cos(2*Math.PI*fq))/2}):(rx=>dd*(1-Math.cos(2*Math.PI*n*rx))/2),S2=SL?1400:CR?900:n*10;
+   const CR=G.cr?[0,...G.cr,Lm].map(v=>v/Lm):null,dep=SL?(rx=>{let m2=0;for(const[x0,hw,d2,rr,rz]of SL){const ds=Math.abs(rx-x0);if(ds<hw){m2=Math.max(m2,d2*Math.pow(Math.max(0,1-Math.pow(ds/hw,4)),.25))}else if(ds<hw+rr){const q=(hw+rr-ds)/rr;m2=Math.max(m2,Math.min(d2,rz*(1-Math.sqrt(Math.max(0,1-q*q)))))}}return Math.min(dd,m2)}):CR?(rx=>{let i=1;while(i<CR.length-1&&CR[i]<rx)i++;const a0=CR[i-1],a1=CR[i],p=(a1-a0)*Lm,fq=(rx-a0)/Math.max(1e-6,a1-a0);return dd*Math.min(1,.35+p/7.5)*(1-Math.cos(2*Math.PI*fq))/2}):(rx=>dd*(1-Math.cos(2*Math.PI*n*rx))/2),S2=FAST?(SL?350:CR?300:n*5):(SL?1400:CR?900:n*10);
    o+=sbox(z+dd,t-dd,c,l);
    const st=[];for(let k=0;k<S2;k++){const a=k/S2,b=(k+1)/S2,sl=(dep(b)-dep(a))/Math.max(1e-6,dd)*S2/(CR||SL?40:n*2*Math.PI/2),dn=dep((a+b)/2)/Math.max(1e-6,dd),lt=1+.2*Math.max(-1,Math.min(1,sl))*(QD===0||QD===3?1:-1)-.2*dn,col=shade(c,Math.max(.84,Math.min(1,lt)));
     if(l.split){const at=l.split.at??.5,c2=l.split.c,col2=shade(c2,Math.max(.84,Math.min(1,lt)));[[0,at,col],[at,1,col2]].forEach(([r0,r1,cc])=>{const PG=[Q(a,r0,z+dep(a)),Q(b,r0,z+dep(b)),Q(b,r1,z+dep(b)),Q(a,r1,z+dep(a))];st.push({y:Q((a+b)/2,(r0+r1)/2,z)[1],s:`<polygon points="${pd2(PG)}" fill="${cc}" stroke="${cc}" stroke-width=".5"/>`})})}
@@ -2051,7 +2051,7 @@ $('fxd').innerHTML=`<filter id="foam" x="0" y="0" width="100%" height="100%" col
 const SPR={step:5,es:2,key:'',frames:new Map(),busy:false,t:0,
  sig(){return JSON.stringify([S,view,FW,FH,EXS,TXS,ASX,MAT.map(m=>[m.name,m.c,m.d])])},
  fk(y,e){return y+'|'+e},
- kick(){clearTimeout(this.t);this.t=setTimeout(()=>this.run(),350)},
+ kick(){clearTimeout(this.t);this.t=setTimeout(()=>this.run(),120)},
  async run(){if(this.busy)return;const k=this.sig();if(k!==this.key){this.frames.forEach(f=>URL.revokeObjectURL(f.url));this.frames.clear();this.key=k}
   this.busy=true;const y0=((Math.round(yaw/this.step)*this.step)%360+360)%360,e0=Math.round(elev),q=[];
   // prima un giro completo ogni 10°, poi l'inclinazione ogni 4°, poi si riempiono i buchi (5° e 2°)
