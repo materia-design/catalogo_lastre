@@ -756,7 +756,7 @@ const wrap=(t,max)=>{const w=String(t).split(' ');const out=[];let cur='';w.forE
 const MOBILE0=window.innerWidth<700;
 if(MOBILE0){S=blank();hist=[];view='ex';yaw=45;elev=35;Z=1;PX=0;PY=0;EXS=1;try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}addEventListener('load',()=>scrollTo(0,0))}
 const svg=$('cut'),fig=$('fig');
-function draw(){
+function draw(){const L0=S.layers;if(S.cov&&!S.cov.on&&L0.some(l=>l.cv))S.layers=L0.filter(l=>!l.cv);try{return draw0()}finally{S.layers=L0}} function draw0(){
  if(!window.__BUILD&&!FITTRY){const e=document.getElementById('exv'),tw=document.getElementById('tpv'),off=(ANIM?ANIM.to:view)!=='ex';if(e)e.classList.toggle('off',off);if(tw){const md=(ANIM?ANIM.to:view);const hasT=S.layers.some(l=>l.tp);tw.classList.toggle('off',false);tw.classList.toggle('none',md==='ex'?!S.layers.some((l,i)=>l.tp&&S.layers[i+1]&&S.layers[i+1].tp===l.tp):!S.layers.some((l,i)=>l.tp&&S.layers[i+1]&&!S.layers[i+1].tp));if(window.__tpPos)window.__tpPos()}}
  const elev=effElev();
  const W=window.__FWO||fig.clientWidth;if(!W)return;FW=W;
@@ -828,7 +828,7 @@ function draw(){
  // lastra in due piazze affiancate (colore diverso per metà larghezza): prima la metà lontana, poi quella col lato lungo in vista
  const sbox=(z,t,c,l)=>{if(!l||!l.split)return fbox(0,1,0,1,z,t,c);const at=l.split.at??.5,c2=l.split.c,A=fpbox(0,Lm,0,at*Wm,z,t,c),B=fpbox(0,Lm,at*Wm,Wm,z,t,c2);return((QD===0||QD===3)?0:1)===0?B+A:A+B};
  const halfC=(l,c,ry)=>l.split&&ry>=(l.split.at??.5)?l.split.c:l.strips?((l.strips.find(b=>ry>=b[0]-1e-6&&ry<=b[1]+1e-6)||[0,0,c])[2]):c;
- const ovlIds={},ovlPat=k=>{if(!ovlIds[k]){const id=k+(gid++),src=k==='fib'?FIBER:MARBLE,sz=k==='fib'?256:384;ovlIds[k]=id;o+=`<defs><pattern id="${id}" width="${sz}" height="${sz}" patternUnits="userSpaceOnUse" patternTransform="rotate(-18) scale(${k==='fib'?.55:.85})"><image href="${src}" width="${sz}" height="${sz}"/></pattern></defs>`}return ovlIds[k]};
+ const ovlIds={},ovlPat=k=>{if(!ovlIds[k]){if(k==='wad'){const id='wad'+(gid++);ovlIds[k]=id;let cs='';for(let i=0;i<180;i++){const x=(i*37.7)%120,y=(i*53.3+i*i*.07)%120,a=(i*47%360)*Math.PI/180,L=6+(i*13%11),cx=x+Math.cos(a+.9)*L*.5,cy=y+Math.sin(a+.9)*L*.5,x2=x+Math.cos(a)*L,y2=y+Math.sin(a)*L;cs+=`<path d="M${x.toFixed(1)} ${y.toFixed(1)}Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" fill="none" stroke="${i%3?'#ffffff':'#cbc6bc'}" stroke-width="${i%3?.9:.75}" stroke-opacity="${i%3?.9:.75}" stroke-linecap="round"/>`}o+=`<defs><pattern id="${id}" width="120" height="120" patternUnits="userSpaceOnUse">${cs}</pattern></defs>`;return id}const id=k+(gid++),src=k==='fib'?FIBER:MARBLE,sz=k==='fib'?256:384;ovlIds[k]=id;o+=`<defs><pattern id="${id}" width="${sz}" height="${sz}" patternUnits="userSpaceOnUse" patternTransform="rotate(-18) scale(${k==='fib'?.55:.85})"><image href="${src}" width="${sz}" height="${sz}"/></pattern></defs>`}return ovlIds[k]};
  const ppath=(pts,z)=>pts.map((p,i)=>{const q=PP(p[0],p[1],z);return(i?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}).join('')+'Z';
  const late=[];
  {let rs=7,rnd=()=>(rs=(rs*16807)%2147483647)/2147483647,gd='';for(let k=0;k<90;k++){const cc=['#2f72bf','#ffffff','#5f9fdc','#ffffff','#3a80cc'][k%5];gd+=`<circle cx="${(rnd()*22).toFixed(1)}" cy="${(rnd()*22).toFixed(1)}" r="${(.35+rnd()*.8).toFixed(2)}" fill="${cc}" opacity="${(.55+rnd()*.4).toFixed(2)}"/>`}
@@ -1000,11 +1000,11 @@ function draw(){
    // tagli a uncino (asole a goccia) sul fondo, in posizioni misurate (cm su 190)
   if(l.hooks&&(longFaceFr?vF(0):vR(1))){const ryF=(QD===0||QD===3)?0:1,hs=+l.hookS||1,FQ=(cm,dz)=>{const q=TL(cm/190,ryF);return P(q[0],q[1],l.hookTop?z+dz*hs*sc:z+t-dz*hs*sc)};let d='';
    l.hooks.forEach(e=>{const cm=Array.isArray(e)?e[0]:e,ty=Array.isArray(e)?e[1]:'k',pts=[];
-    if(ty==='t'){pts.push([.14,0],[.14,.9],[1.05,1.3],[.9,1.42],[0,1.16],[-.9,1.42],[-1.05,1.3],[-.14,.9],[-.14,0])}else
+    if(ty==='g'){pts.push([.5,0],[.5,.9],[.38,1.05],[-.38,1.05],[-.5,.9],[-.5,0])}else if(ty==='t'){pts.push([.14,0],[.14,.9],[1.05,1.3],[.9,1.42],[0,1.16],[-.9,1.42],[-1.05,1.3],[-.14,.9],[-.14,0])}else
     if(ty==='r'){for(let k=0;k<=10;k++){const a=Math.PI*k/10;pts.push([.55*Math.cos(a),.55*Math.sin(a)])}}
     else{pts.push([.25,0],[.25,.62]);for(let k=0;k<=14;k++){const a=(-62+k*(304/14))*Math.PI/180;pts.push([.48*Math.cos(a),1.05+.48*Math.sin(a)])}pts.push([-.25,.62],[-.25,0])}
     d+='M'+pts.map(([dx,dz])=>{const p2=FQ(cm+dx*hs*190/Lm,dz);return p2[0].toFixed(1)+' '+p2[1].toFixed(1)}).join('L')+'Z'});
-   s+=`<path d="${d}" fill="${l.hookC||shade(c,.35)}"/>`}
+   s+=`<path d="${d}" fill="${l.hookC||shade(c,.35)}"${l.hookE?` stroke="${l.hookE}" stroke-width=".6" stroke-linejoin="round"`:''}/>`}
   if(ZTf&&l.ovals&&(longFaceFr?vF(0):vR(1))){const OV=l.ovals,ryF=(QD===0||QD===3)?0:1;let d='';(OV.at||[]).forEach(e=>{const cm=Array.isArray(e)?e[0]:e,w=(OV.w||2.4)/2,h=(OV.h||1.1)/2,q0=TL(cm/190,ryF),zc=OV.mid?(ZTf(q0[0],q0[1])+ZBf(q0[0],q0[1]))/2:ZBf(q0[0],q0[1])-(OV.zb||4)*sc,pts=[];
     for(let k=0;k<24;k++){const a=2*Math.PI*k/24,q=TL((cm+w*Math.cos(a))/190,ryF);pts.push(P(q[0],q[1],zc+h*Math.sin(a)*sc))}d+='M'+pts.map(p2=>p2[0].toFixed(1)+' '+p2[1].toFixed(1)).join('L')+'Z'});s+=`<path d="${d}" fill="${OV.c||'#6b5a2a'}" fill-opacity=".75"/>`}
   return s};
@@ -1012,7 +1012,7 @@ function draw(){
  const anchors=[],zs=[];{let zz=0;th.forEach((t,i)=>{zs[i]=zz;zz+=t+(i<th.length-1?gapAt(i):0)})}
  for(let i=S.layers.length-1;i>=0;i--){const l=S.layers[i],z=zs[i];
   const m=M(l.m),t=th[i],c=l.c||m.c;
-  OVL=(!/^wave/.test(m.p)&&(l.fiber||l.marble))?ovlPat(l.fiber?'fib':'mrb'):null;
+  OVL=(!/^wave/.test(m.p)&&(l.fiber||l.marble))?ovlPat(l.fiber?(l.fiber==='wad'?'wad':'fib'):'mrb'):null;
   if(m.p==='coils'||m.p==='mini'){
    const bx=l.box||'',eu=bx?8/Lc:0,ev=bx?8/Wc:0;
    if(bx){o+=fbox(0,1,1-ev,1,z,t,bx);o+=fbox(0,eu,0,1-ev,z,t,bx)}
