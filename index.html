@@ -1423,7 +1423,7 @@ function draw(){const L0=S.layers;if(S.cov&&!S.cov.on&&L0.some(l=>l.cv))S.layers
     for(let c2=-Hc*sl-dw;c2<Lf+Hc*sl+dw;c2+=dw){[[c2,c2+Hc*sl],[c2,c2-Hc*sl]].forEach(([x0,x1])=>{const A1=pf(x0,0),B1=pf(x1,Hc);
       L+=`<line x1="${A1[0].toFixed(1)}" y1="${A1[1].toFixed(1)}" x2="${B1[0].toFixed(1)}" y2="${B1[1].toFixed(1)}" stroke="${shade(bd,.6)}" stroke-opacity=".85" stroke-width="1.5"/><line x1="${A1[0].toFixed(1)}" y1="${(A1[1]-1).toFixed(1)}" x2="${B1[0].toFixed(1)}" y2="${(B1[1]-1).toFixed(1)}" stroke="${stc}" stroke-opacity=".65" stroke-width=".7" stroke-dasharray="2 2"/>`})}
     h+=`<g clip-path="url(#${cid})">${L}</g>`}
-   if(long&&Hc>8){[.28,.72].forEach(fx=>{const hw=21,hh=Math.min(6,Hc*.24),hx=Lf*fx-hw/2,hy=(Hc-hh)/2;
+   if(long&&Hc>8&&!S.cov.noH){[.28,.72].forEach(fx=>{const hw=21,hh=Math.min(6,Hc*.24),hx=Lf*fx-hw/2,hy=(Hc-hh)/2;
     h+=`<polygon points="${[pf(hx,hy),pf(hx+hw,hy),pf(hx+hw,hy+hh),pf(hx,hy+hh)].map(pt).join(' ')}" fill="#d9dbde" stroke="#9fa4aa" stroke-width=".9"/><polygon points="${[pf(hx+1,hy+.7),pf(hx+hw-1,hy+.7),pf(hx+hw-1,hy+hh-.7),pf(hx+1,hy+hh-.7)].map(pt).join(' ')}" fill="none" stroke="#f4f5f6" stroke-dasharray="1.6 1.2" stroke-width=".8"/><polyline points="${[pf(hx+2.5,hy+hh*.45),pf(hx+hw-2.5,hy+hh*.45)].map(pt).join(' ')}" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="1.2"/>`})}
    return h};
   if(vF(0))g+=face(Lc,(x,y)=>P(x/Lc,0,z0+y*sc),k+'f',!odd);
