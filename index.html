@@ -853,7 +853,7 @@ function draw(){const L0=S.layers;if(S.cov&&!S.cov.on&&L0.some(l=>l.cv))S.layers
  // marmorizzato (venature chiare su fondo grigio), disegnato una volta come motivo
  // fondo a ondine: valli (tagli) in posizioni misurate; sh 'sin' = ondine morbide, 'scal' = dentini tondi con taglio a V
  const ondUp=(O,cm)=>{const V=O.v;if(!V||!V.length)return 0;let i=0;while(i<V.length&&V[i]<cm)i++;const a=i?V[i-1]:V[0]-(V[1]-V[0]),b=i<V.length?V[i]:V[V.length-1]+(V[V.length-1]-V[V.length-2]),fq=Math.max(0,Math.min(1,(cm-a)/Math.max(.01,b-a))),d=O.d||1.5;
-  return O.sh==='scal'?d*(1-Math.sqrt(Math.max(0,1-Math.pow(2*fq-1,2)))):d*(1+Math.cos(2*Math.PI*fq))/2};
+  return O.sh==='arc'?d*Math.sqrt(Math.max(0,1-Math.pow(2*fq-1,2))):O.sh==='scal'?d*(1-Math.sqrt(Math.max(0,1-Math.pow(2*fq-1,2)))):d*(1+Math.cos(2*Math.PI*fq))/2};
  const ondCut=(O,FQ,c)=>{let d='',ln='';const N=760;let cur=null;const flush=()=>{if(cur&&cur.length>2){const a=cur[0],b=cur[cur.length-1];const pts=cur.map(([cm,up])=>FQ(cm,up));const base=[FQ(b[0],0),FQ(a[0],0)];d+='M'+pts.concat(base).map(p2=>p2[0].toFixed(1)+' '+p2[1].toFixed(1)).join('L')+'Z';ln+='M'+pts.map(p2=>p2[0].toFixed(1)+' '+p2[1].toFixed(1)).join('L')}cur=null};
   for(let k=0;k<=N;k++){const cm=190*k/N,up=ondUp(O,cm);if(up>.02){(cur||(cur=[])).push([cm,up])}else{if(cur)cur.push([cm,0]);flush()}}flush();
   let sl='';if(O.sl){const d0=O.sh==='scal'?(O.d||1.5):0;O.v.forEach(cm=>{const a=FQ(cm,d0),b=FQ(cm,d0+O.sl);sl+='M'+a[0].toFixed(1)+' '+a[1].toFixed(1)+'L'+b[0].toFixed(1)+' '+b[1].toFixed(1)})}
