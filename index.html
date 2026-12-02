@@ -298,7 +298,7 @@ textarea{min-height:44px;resize:vertical}
   </div>
   <div class="ang"><button id="aL" aria-label="Ruota a sinistra di 45 gradi"><svg class="ri" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 3.8v4.4h4.4"/></svg></button><label for="aY">Rotazione</label><input id="aY" type="range" min="0" max="359" value="45"><button id="aRr" aria-label="Ruota a destra di 45 gradi"><svg class="ri" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M20 3.8v4.4h-4.4"/></svg></button><label for="aE">Inclinazione</label><input id="aE" type="range" min="6" max="85" value="35"><button id="aR" title="Ripristina vista" aria-label="Ripristina vista"><span class="lg">Ripristina vista</span><span class="sm"><svg class="ri" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12a7 7 0 1 0 2.05-4.95"/><path d="M5 4.5v3.6h3.6"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></span></button></div>
   <div class="btns">
-   <div class="seg" role="group" aria-label="Vista"><button id="vEx" aria-pressed="true">Esploso</button><button id="vAs" aria-pressed="false">Assemblato</button></div>
+   <div class="seg" role="group" aria-label="Vista"><button id="vEx" aria-pressed="true">Esploso</button><button id="vAs" aria-pressed="false">Assemblato</button><button id="vAm" aria-pressed="false">Anfiteatro</button></div>
    <button id="undo">Annulla</button><button id="new">Nuovo</button>
   </div>
  </div>
@@ -763,7 +763,7 @@ const wrap=(t,max)=>{const w=String(t).split(' ');const out=[];let cur='';w.forE
 const MOBILE0=window.innerWidth<700;
 if(MOBILE0){S=blank();hist=[];view='ex';yaw=45;elev=35;Z=1;PX=0;PY=0;EXS=1;try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}addEventListener('load',()=>scrollTo(0,0))}
 const svg=$('cut'),fig=$('fig');
-function draw(){try{window.molRefresh&&molRefresh()}catch(e){}const L0=S.layers;if(S.cov&&!S.cov.on&&L0.some(l=>l.cv))S.layers=L0.filter(l=>!l.cv);try{return draw0()}finally{S.layers=L0}} function draw0(){
+function draw(){try{window.molRefresh&&molRefresh()}catch(e){}const L0=S.layers,cw=AMF&&S.cov&&S.cov.on;if(cw)S.cov.on=false;if(S.cov&&!S.cov.on&&L0.some(l=>l.cv))S.layers=L0.filter(l=>!l.cv);try{return draw0()}finally{S.layers=L0;if(cw)S.cov.on=true}} function draw0(){
  if(!window.__BUILD&&!FITTRY){const e=document.getElementById('exv'),tw=document.getElementById('tpv'),off=(ANIM?ANIM.to:view)!=='ex';if(e)e.classList.toggle('off',off);if(tw){const md=(ANIM?ANIM.to:view);const hasT=S.layers.some(l=>l.tp);tw.classList.toggle('off',false);tw.classList.toggle('none',md==='ex'?!S.layers.some((l,i)=>l.tp&&S.layers[i+1]&&S.layers[i+1].tp===l.tp):!S.layers.some((l,i)=>l.tp&&S.layers[i+1]&&!S.layers[i+1].tp));if(window.__tpPos)window.__tpPos()}}
  const elev=effElev();
  const W=window.__FWO||fig.clientWidth;if(!W)return;FW=W;
@@ -1017,7 +1017,28 @@ function draw(){try{window.molRefresh&&molRefresh()}catch(e){}const L0=S.layers;
   return s};
  const LS=o.length;
  const anchors=[],zs=[];{let zz=0;th.forEach((t,i)=>{zs[i]=zz;zz+=t+(i<th.length-1?gapAt(i):0)})}
- for(let i=S.layers.length-1;i>=0;i--){const l=S.layers[i],z=zs[i];
+ 
+ // ----- vista Anfiteatro: dall'angolo più vicino gli strati scendono a gradoni curvi; ogni strato mantiene le sue sagome -----
+ let __AO=null;const AMON=AMF&&view==='as'&&!ANIM&&S.layers.length>1;
+ const amfWrap=(i,z,t,body)=>{const N=S.layers.length;if(i>=N-1)return body;const l=S.layers[i],mm=M(l.m),cc=l.box||l.c||mm.c;
+  const mn=Math.min(Lm,Wm),Rmax=mn*.62,Rmin=mn*.2,R=Rmax-i*(Rmax-Rmin)/Math.max(1,N-2);
+  let C=[0,0],best=-1e9;[[0,0],[1,0],[0,1],[1,1]].forEach(([a,b])=>{const q=TL(a,b),p=P(q[0],q[1],0);if(p[1]>best){best=p[1];C=[a*Lm,b*Wm]}});
+  const sx=C[0]===0?1:-1,sy=C[1]===0?1:-1,PP=(x,y,zz)=>{const q=TL(x/Lm,y/Wm);return P(q[0],q[1],zz)};
+  const pa=typeof prfAt==='function'?prfAt:null,ZT=x=>z+(pa&&Array.isArray(l.pt)?pa(l.pt,Math.max(0,Math.min(1,x/Lm)))*sc:0),ZB=x=>z+t+(pa&&Array.isArray(l.pb)?pa(l.pb,Math.max(0,Math.min(1,x/Lm)))*sc:0);
+  const pts=[];for(let k=0;k<96;k++){const b=2*Math.PI*k/96,x=C[0]+R*Math.cos(b),y=C[1]+R*Math.sin(b);pts.push(PP(x,y,ZT(x)-.6),PP(x,y,ZB(x)+.6))}
+  pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const cr=(o2,a2,b2)=>(a2[0]-o2[0])*(b2[1]-o2[1])-(a2[1]-o2[1])*(b2[0]-o2[0]);const lo=[],up=[];
+  pts.forEach(p2=>{while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p2)<=0)lo.pop();lo.push(p2)});
+  for(let k=pts.length-1;k>=0;k--){const p2=pts[k];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p2)<=0)up.pop();up.push(p2)}
+  const hull=lo.slice(0,-1).concat(up.slice(0,-1)),hd='M'+hull.map(p2=>p2[0].toFixed(1)+' '+p2[1].toFixed(1)).join('L')+'Z',id='amk'+i;
+  // parete curva del taglio, con i profili reali sopra e sotto quando lo strato li ha
+  const top=[],bot=[];
+  for(let k=0;k<=48;k++){const b=Math.PI/2*k/48,x=C[0]+sx*R*Math.cos(b),y=C[1]+sy*R*Math.sin(b);if(x<0||x>Lm||y<0||y>Wm)continue;const rx=x/Lm;
+   top.push(PP(x,y,ZT(x)));bot.push(PP(x,y,ZB(x)))}
+  const wall=top.length>1?`<path d="M${top.concat(bot.reverse()).map(p2=>p2[0].toFixed(1)+' '+p2[1].toFixed(1)).join('L')}Z" fill="${shade(cc,.8)}" stroke="${shade(cc,.68)}" stroke-width=".6" stroke-linejoin="round"/>`:'';
+  return `<mask id="${id}" maskUnits="userSpaceOnUse" x="-20000" y="-20000" width="40000" height="40000"><rect x="-20000" y="-20000" width="40000" height="40000" fill="#fff"/><path d="${hd}" fill="#000"/></mask><g mask="url(#${id})">${body}</g>${wall}`};
+ const amfClose=()=>{if(!__AO)return;const A2=__AO;__AO=null;const body=o.slice(A2.o0);o=o.slice(0,A2.o0)+amfWrap(A2.i,A2.z,A2.t,body)};
+ const amfOpen=(i,z,t)=>{amfClose();if(AMON)__AO={i,o0:o.length,z,t}};
+ for(let i=S.layers.length-1;i>=0;i--){const l=S.layers[i],z=zs[i];amfOpen(i,z,th[i]);
   const m=M(l.m),t=th[i],c=l.c||m.c;
   OVL=(!/^wave/.test(m.p)&&(l.fiber||l.marble))?ovlPat(l.fiber?(l.fiber==='wad'?'wad':'fib'):'mrb'):null;
   if(m.p==='coils'||m.p==='mini'){
@@ -1309,6 +1330,7 @@ function draw(){try{window.molRefresh&&molRefresh()}catch(e){}const L0=S.layers;
   }
   const nL=S.layers.length,stag=narrow&&view==='as',an=stag?P(.4+(nL>1?i*.52/(nL-1):.26),0,z+t*.55):P(1,narrow?.8:.88,z+t*.55),cn=stag?an:P(1,1,z+t*.55);anchors[i]={x:an[0],y:an[1],cx:cn[0],cy:cn[1]};
  }
+ amfClose();
  o+=late.join('');
  // ---------- fodera ----------
  let covLab=null,CVZ=null,TRAY='',LIDB=null,CLIPL='';const covStart=o.length;
@@ -1693,7 +1715,9 @@ function playAnc(v){cancelAnimationFrame(ANIMR);const from=view==='ex'?1:0;
    // fine: l'ultimo fotogramma sfuma nel disegno definitivo, senza scatti
    const t1=performance.now(),fo=n2=>{const a=1-Math.min(1,(n2-t1)/260);c.style.opacity=a.toFixed(3);if(a>0)ANIMR=requestAnimationFrame(fo);else{animOff();c.style.opacity=1}};ANIMR=requestAnimationFrame(fo)}};
  ANIMR=requestAnimationFrame(step)}
-$('vEx').onclick=()=>setView('ex');$('vAs').onclick=()=>setView('as');
+const amfBtns=()=>{$('vAm').setAttribute('aria-pressed',AMF&&(ANIM?ANIM.to:view)==='as');if(AMF)$('vAs').setAttribute('aria-pressed','false')};
+$('vEx').onclick=()=>{AMF=false;setView('ex');amfBtns()};$('vAs').onclick=()=>{const was=AMF;AMF=false;setView('as');if(was)draw();amfBtns()};
+$('vAm').onclick=()=>{AMF=true;if((ANIM?ANIM.to:view)!=='as')setView('as');else draw();amfBtns()};
 /* ---------- topper: si appoggia sopra qualsiasi lastra, sempre come un unico blocco ---------- */
 function topperList(){let list=[];try{list=JSON.parse(localStorage.getItem('sp-mb-models'))||[]}catch(e){}
  const out=[],seen=new Set();list.filter(m=>m.topper).forEach(m=>{if(!seen.has(m.name)){seen.add(m.name);out.push(m)}});
@@ -2073,8 +2097,8 @@ $('fxd').innerHTML=`<filter id="foam" x="0" y="0" width="100%" height="100%" col
 }catch(e){}})();
 
 /* ---------- rotazione istantanea: fotogrammi pre-calcolati in background ---------- */
-const SPR={step:5,es:2,key:'',frames:new Map(),busy:false,t:0,
- sig(){return JSON.stringify([S,view,FW,FH,EXS,TXS,ASX,MAT.map(m=>[m.name,m.c,m.d])])},
+var AMF=false;const SPR={step:5,es:2,key:'',frames:new Map(),busy:false,t:0,
+ sig(){return JSON.stringify([S,view,AMF,FW,FH,EXS,TXS,ASX,MAT.map(m=>[m.name,m.c,m.d])])},
  fk(y,e){return y+'|'+e},
  kick(){clearTimeout(this.t);this.t=setTimeout(()=>this.run(),120)},
  async run(){if(this.busy)return;const k=this.sig();if(k!==this.key){this.frames.forEach(f=>URL.revokeObjectURL(f.url));this.frames.clear();this.key=k}
