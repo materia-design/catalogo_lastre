@@ -298,7 +298,7 @@ textarea{min-height:44px;resize:vertical}
   </div>
   <div class="ang"><button id="aL" aria-label="Ruota a sinistra di 45 gradi"><svg class="ri" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 3.8v4.4h4.4"/></svg></button><label for="aY">Rotazione</label><input id="aY" type="range" min="0" max="359" value="45"><button id="aRr" aria-label="Ruota a destra di 45 gradi"><svg class="ri" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M20 3.8v4.4h-4.4"/></svg></button><label for="aE">Inclinazione</label><input id="aE" type="range" min="6" max="85" value="35"><button id="aR" title="Ripristina vista" aria-label="Ripristina vista"><span class="lg">Ripristina vista</span><span class="sm"><svg class="ri" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12a7 7 0 1 0 2.05-4.95"/><path d="M5 4.5v3.6h3.6"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></span></button></div>
   <div class="btns">
-   <div class="seg" role="group" aria-label="Vista"><button id="vEx" aria-pressed="true">Esploso</button><button id="vAs" aria-pressed="false">Assemblato</button><button id="vAm" aria-pressed="false">Anfiteatro</button></div>
+   <div class="seg" role="group" aria-label="Vista"><button id="vEx" aria-pressed="true">Esploso</button><button id="vAs" aria-pressed="false">Assemblato</button><button id="vAm" aria-pressed="false">Scomposto</button></div>
    <button id="undo">Annulla</button><button id="new">Nuovo</button>
   </div>
  </div>
@@ -1025,17 +1025,28 @@ function draw(){try{window.molRefresh&&molRefresh()}catch(e){}const L0=S.layers,
   let C=[0,0],best=-1e9;[[0,0],[1,0],[0,1],[1,1]].forEach(([a,b])=>{const q=TL(a,b),p=P(q[0],q[1],0);if(p[1]>best){best=p[1];C=[a*Lm,b*Wm]}});
   const sx=C[0]===0?1:-1,sy=C[1]===0?1:-1,PP=(x,y,zz)=>{const q=TL(x/Lm,y/Wm);return P(q[0],q[1],zz)};
   const pa=typeof prfAt==='function'?prfAt:null,ZT=x=>z+(pa&&Array.isArray(l.pt)?pa(l.pt,Math.max(0,Math.min(1,x/Lm)))*sc:0),ZB=x=>z+t+(pa&&Array.isArray(l.pb)?pa(l.pb,Math.max(0,Math.min(1,x/Lm)))*sc:0);
-  const pts=[];for(let k=0;k<96;k++){const b=2*Math.PI*k/96,x=C[0]+R*Math.cos(b),y=C[1]+R*Math.sin(b);pts.push(PP(x,y,ZT(x)-.6),PP(x,y,ZB(x)+.6))}
+  // maschera = solo il quarto di cilindro dentro la lastra (taglio verticale esatto sulle facce laterali)
+  const pts=[],e=3,ad=(x,y)=>pts.push(PP(x,y,ZT(Math.max(0,Math.min(Lm,x)))-.6),PP(x,y,ZB(Math.max(0,Math.min(Lm,x)))+.6));
+  for(let k=0;k<=90;k++){const b=Math.PI/2*k/90;ad(C[0]+sx*R*Math.cos(b),C[1]+sy*R*Math.sin(b))}
+  ad(C[0]-sx*e,C[1]-sy*e);
   pts.sort((p,q)=>p[0]-q[0]||p[1]-q[1]);const cr=(o2,a2,b2)=>(a2[0]-o2[0])*(b2[1]-o2[1])-(a2[1]-o2[1])*(b2[0]-o2[0]);const lo=[],up=[];
   pts.forEach(p2=>{while(lo.length>=2&&cr(lo[lo.length-2],lo[lo.length-1],p2)<=0)lo.pop();lo.push(p2)});
   for(let k=pts.length-1;k>=0;k--){const p2=pts[k];while(up.length>=2&&cr(up[up.length-2],up[up.length-1],p2)<=0)up.pop();up.push(p2)}
   const hull=lo.slice(0,-1).concat(up.slice(0,-1)),hd='M'+hull.map(p2=>p2[0].toFixed(1)+' '+p2[1].toFixed(1)).join('L')+'Z',id='amk'+i;
   // parete curva del taglio, con i profili reali sopra e sotto quando lo strato li ha
   const top=[],bot=[];
-  for(let k=0;k<=48;k++){const b=Math.PI/2*k/48,x=C[0]+sx*R*Math.cos(b),y=C[1]+sy*R*Math.sin(b);if(x<0||x>Lm||y<0||y>Wm)continue;const rx=x/Lm;
+  for(let k=0;k<=180;k++){const b=Math.PI/2*k/180,x=C[0]+sx*R*Math.cos(b),y=C[1]+sy*R*Math.sin(b);if(x<0||x>Lm||y<0||y>Wm)continue;const rx=x/Lm;
    top.push(PP(x,y,ZT(x)));bot.push(PP(x,y,ZB(x)))}
-  const wall=top.length>1?`<path d="M${top.concat(bot.reverse()).map(p2=>p2[0].toFixed(1)+' '+p2[1].toFixed(1)).join('L')}Z" fill="${shade(cc,.8)}" stroke="${shade(cc,.68)}" stroke-width=".6" stroke-linejoin="round"/>`:'';
-  return `<mask id="${id}" maskUnits="userSpaceOnUse" x="-20000" y="-20000" width="40000" height="40000"><rect x="-20000" y="-20000" width="40000" height="40000" fill="#fff"/><path d="${hd}" fill="#000"/></mask><g mask="url(#${id})">${body}</g>${wall}`};
+  const f2=p2=>p2[0].toFixed(1)+' '+p2[1].toFixed(1),eg=shade(cc,.5);
+  const wall=top.length>1?`<path d="M${top.map(f2).join('L')}L${bot.slice().reverse().map(f2).join('L')}Z" fill="${shade(cc,.8)}"/><path d="M${top.map(f2).join('L')}" fill="none" stroke="${eg}" stroke-width=".9" stroke-linejoin="round"/><path d="M${bot.map(f2).join('L')}" fill="none" stroke="${eg}" stroke-width=".7" stroke-linejoin="round"/>`:'';
+  // gradone: faccia superiore piena tra il taglio dello strato sopra e questo, con bordi netti
+  let ring='';if(i>0){const Rp=Rmax-(i-1)*(Rmax-Rmin)/Math.max(1,N-2),arc=rr=>{const a2=[];for(let k=0;k<=180;k++){const b=Math.PI/2*k/180,x=C[0]+sx*rr*Math.cos(b),y=C[1]+sy*rr*Math.sin(b);if(x<0||x>Lm||y<0||y>Wm)continue;a2.push(PP(x,y,ZT(x)))}return a2};
+   const ao=arc(Rp),ai=arc(R);if(ao.length>1&&ai.length>1)ring=`<path d="M${ao.map(f2).join('L')}L${ai.slice().reverse().map(f2).join('L')}Z" fill="${cc}" filter="url(#foam)"/><path d="M${ao.map(f2).join('L')}" fill="none" stroke="${eg}" stroke-width=".7"/>`;
+   // alzate laterali: chiudono il gradino sulle due facce della lastra con il colore dello strato
+   const rise=(u)=>{const T=[],B=[];for(let k=0;k<=40;k++){const r2=R+(Rp-R)*k/40,x=u?C[0]+sx*r2:C[0],y=u?C[1]:C[1]+sy*r2;T.push(PP(x,y,ZT(x)));B.push(PP(x,y,ZB(x)))}
+    return `<path d="M${T.map(f2).join('L')}L${B.slice().reverse().map(f2).join('L')}Z" fill="${shade(cc,u?.9:.78)}" stroke="${eg}" stroke-width=".7" stroke-linejoin="round"/>`};
+   ring=rise(1)+rise(0)+ring}
+  return `<mask id="${id}" maskUnits="userSpaceOnUse" x="-20000" y="-20000" width="40000" height="40000"><rect x="-20000" y="-20000" width="40000" height="40000" fill="#fff"/><path d="${hd}" fill="#000"/></mask><g mask="url(#${id})">${body}</g>${ring}${wall}`};
  const amfClose=()=>{if(!__AO)return;const A2=__AO;__AO=null;const body=o.slice(A2.o0);o=o.slice(0,A2.o0)+amfWrap(A2.i,A2.z,A2.t,body)};
  const amfOpen=(i,z,t)=>{amfClose();if(AMON)__AO={i,o0:o.length,z,t}};
  for(let i=S.layers.length-1;i>=0;i--){const l=S.layers[i],z=zs[i];amfOpen(i,z,th[i]);
