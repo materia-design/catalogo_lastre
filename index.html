@@ -1030,14 +1030,24 @@ function draw(){const L0=S.layers;if(S.cov&&!S.cov.on&&L0.some(l=>l.cv))S.layers
    for(let a=0;a<nu;a++)for(let b=0;b<nv;b++){const u=eu+du*(a+.5),v=ev+dv*(b+.5);const q=P(u,v,z);cells.push([q[1],q[0],mu(u,v),a])}
    cells.sort((p,q)=>p[0]-q[0]);
    // disegno a righe: stesso aspetto, molti meno elementi (più veloce)
-   {const ZC=l.zc||{},cOf=g=>ZC[g]||(g===1?'#9a9ea3':'#eceef0'),SP={},spc=col=>SP[col]||(SP[col]=[col,lite(col,.35),shade(col,.72),shade(col,.84)]);let st0=null,acc={};
-    const flush=()=>{Object.keys(acc).forEach(col=>{const A=acc[col],P2=spc(col);o+=`<path d="${A[0]}" fill="${P2[0]}" stroke="${P2[2]}" stroke-width=".5"/>`+(A[2]?`<path d="${A[2]}" fill="none" stroke="${P2[3]}" stroke-width=".6" stroke-linecap="round"/>`:'')+`<path d="${A[1]}" fill="${P2[1]}" stroke="${P2[2]}" stroke-width=".5"/>`});acc={}};
-    const R1=rx.toFixed(1),R2=ry.toFixed(1),D=(2*rx).toFixed(1),BH=bh.toFixed(1),spir=ZP&&!FAST&&bh>rx*1.2;
+   {const ZC=l.zc||{},cOf=g=>ZC[g]||(g===1?'#9a9ea3':'#eceef0'),SP={},spc=col=>SP[col]||(SP[col]=[col,lite(col,.35),shade(col,.72),shade(col,.78),shade(col,.6),lite(col,.55)]);let st0=null,acc={};
+    const DET=!FAST&&rx>2.2,dash=`${Math.max(.8,rx*.22).toFixed(1)} ${Math.max(.6,rx*.16).toFixed(1)}`;
+    const flush=()=>{Object.keys(acc).forEach(col=>{const A=acc[col],Q=spc(col);
+      o+=`<path d="${A[0]}" fill="${Q[0]}" stroke="${Q[2]}" stroke-width=".5"/>`;
+      if(A[3])o+=`<path d="${A[3]}" fill="${Q[4]}" fill-opacity=".38"/><path d="${A[4]}" fill="${Q[5]}" fill-opacity=".55"/>`;
+      if(A[2])o+=`<path d="${A[2]}" fill="none" stroke="${Q[3]}" stroke-width="${Math.max(.6,rx*.14).toFixed(2)}" stroke-dasharray="${dash}" stroke-linecap="round"/>`;
+      o+=`<path d="${A[1]}" fill="${Q[1]}" stroke="${Q[2]}" stroke-width=".5"/>`;
+      if(A[5])o+=`<path d="${A[5]}" fill="none" stroke="${Q[2]}" stroke-width=".6" stroke-opacity=".7"/>`});acc={}};
+    const R1=rx.toFixed(1),R2=ry.toFixed(1),D=(2*rx).toFixed(1),BH=bh.toFixed(1),spir=DET&&bh>rx*1.2;
     cells.forEach(([cy,cx,u,ia])=>{if(st0===null||cy-st0>ry*.8){flush();st0=cy}
-     const g=ZP?ZI[ia]:(l.zone&&((u>.3&&u<.45)||(u>.6&&u<.8))?1:0),col=cOf(g),A=acc[col]||(acc[col]=['','','']),X=(cx-rx).toFixed(1),Y=cy.toFixed(1);
+     const g=ZP?ZI[ia]:(l.zone&&((u>.3&&u<.45)||(u>.6&&u<.8))?1:0),col=cOf(g),A=acc[col]||(acc[col]=['','','','','','']),X=(cx-rx).toFixed(1),Y=cy.toFixed(1);
      A[0]+=`M${X} ${Y}v${BH}a${R1} ${R2} 0 0 0 ${D} 0v-${BH}z`;A[1]+=`M${X} ${Y}a${R1} ${R2} 0 1 0 ${D} 0a${R1} ${R2} 0 1 0 -${D} 0z`;
-     // cuciture a spirale del sacchetto
-     if(spir){const n=Math.max(2,Math.round(bh/(rx*1.15)));for(let k=1;k<=n;k++){const y0=cy+bh*k/(n+1)+ry*.55;A[2]+=`M${(cx-rx*.92).toFixed(1)} ${y0.toFixed(1)}Q${cx.toFixed(1)} ${(y0-ry*.15).toFixed(1)} ${(cx+rx*.92).toFixed(1)} ${(y0-ry*1.25).toFixed(1)}`}}});flush()}
+     if(DET){// ombra cilindrica: bordi più scuri, riflesso a sinistra del centro
+      const s1=(rx*.3).toFixed(1),s2=(rx*.34).toFixed(1),hx=(cx-rx*.45).toFixed(1),hw=(rx*.28).toFixed(1),xr=(cx+rx*.66).toFixed(1);
+      A[3]+=`M${X} ${Y}v${BH}h${s1}v-${BH}zM${xr} ${Y}v${BH}h${s2}v-${BH}z`;A[4]+=`M${hx} ${Y}v${BH}h${hw}v-${BH}z`;
+      A[5]+=`M${(cx-rx*.58).toFixed(1)} ${Y}a${(rx*.58).toFixed(1)} ${(ry*.58).toFixed(1)} 0 1 0 ${(rx*1.16).toFixed(1)} 0a${(rx*.58).toFixed(1)} ${(ry*.58).toFixed(1)} 0 1 0 -${(rx*1.16).toFixed(1)} 0z`}
+     // cuciture saldate a spirale (tratteggiate)
+     if(spir){const n=Math.max(2,Math.round(bh/(rx*1.0)));for(let k=1;k<=n;k++){const y0=cy+bh*k/(n+1)+ry*.55;A[2]+=`M${(cx-rx*.95).toFixed(1)} ${y0.toFixed(1)}Q${cx.toFixed(1)} ${(y0-ry*.15).toFixed(1)} ${(cx+rx*.95).toFixed(1)} ${(y0-ry*1.25).toFixed(1)}`}}});flush()}
    if(skin){const sc2='#eef0f3';o+=poly([P(0,0,z),P(1,0,z),P(1,0,z+t),P(0,0,z+t)],shade(sc2,.9))+poly([P(1,0,z),P(1,1,z),P(1,1,z+t),P(1,0,z+t)],shade(sc2,.8))}
    // prima la parete destra (più lontana), poi quella frontale che la copre: spigolo pulito, senza sovrapposizioni
    if(bx){o+=fbox(1-eu,1,ev,1-ev,z,t,bx);if(view==='ex'){if(!ZP){o+=fbox(0,.3,0,ev,z,t,bx);o+=fbox(.56,1,0,ev,z,t,bx)}else{o+=fbox(0,1,0,ev,z+t*.88,t*.12,bx)}}else o+=fbox(0,1,0,ev,z,t,bx)}
