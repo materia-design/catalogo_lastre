@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Layra · Vista realistica</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+html,body{margin:0;height:100%;background:#eef0f2;font-family:Montserrat,Poppins,system-ui,sans-serif;overflow:hidden;color:#1d2b4a}
+#ui{position:absolute;top:64px;left:16px;background:rgba(255,255,255,.92);border-radius:14px;padding:10px 14px;box-shadow:0 4px 18px rgba(0,0,0,.08);font-size:13px;max-width:300px}
+#ui b{display:block;font-size:14px}
+#ui span{color:#68738a}
+#bar{position:absolute;top:16px;left:50%;transform:translateX(-50%);display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center}
+#bar button{font:inherit;font-size:13px;margin:0;min-height:30px;padding:0 12px;border:1px solid #e1e5ea;background:#fff;color:#1d2b4a;border-radius:999px;cursor:pointer;white-space:nowrap}
+.seg{display:inline-flex;background:#f6f7f9;border-radius:999px;padding:3px;border:1px solid #e1e5ea}
+#bar .seg button{border:0;background:none;min-height:26px;padding:0 10px}
+#bar .seg button.on{background:#1d2b4a;color:#fff}
+#bar .hd.on{background:#3a9d23;color:#fff;border-color:#3a9d23}
+#hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:12px;color:#68738a;text-align:center}
+</style>
+<script type="importmap">
+{"imports":{
+ "three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+ "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+ "three/examples/jsm/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+ "three-mesh-bvh":"https://cdn.jsdelivr.net/npm/three-mesh-bvh@0.9.17/src/index.js",
+ "three-gpu-pathtracer":"https://cdn.jsdelivr.net/npm/three-gpu-pathtracer@0.0.28/src/index.js"
+}}
+</script>
+</head>
+<body>
+<div id="bar">
+  <div class="seg"><button id="bEsp" class="on">Esploso</button><button id="bAss">Assemblato</button></div>
+  <button id="bHD" class="hd">Render HD</button><button id="bDL" class="hd" hidden>Scarica PNG</button>
+</div>
+<div id="ui"><b id="tit">Layra</b><span id="sub"></span></div>
+<div id="hint">Trascina per ruotare · rotellina per zoom · Render HD calcola un'immagine fotorealistica</div>
+
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
+import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
+import {GTAOPass} from 'three/addons/postprocessing/GTAOPass.js';
+import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {toCreasedNormals} from 'three/addons/utils/BufferGeometryUtils.js';
+
+// --- dati del modello passati da Layra: #{"n":nome,"L":cm,"W":cm,"ly":[{h,c,m,lab}... dall'alto]}
+let D={n:'Trio Air',L:190,W:160,ly:[{h:4.5,c:'#a8c8ea',m:'gel',grv:{top:{n:39,d:.45,wave:1}}},{h:9,c:'#f3f4f6',m:'pu',grv:{bot:{n:39,w:.5,d:.34}}},{h:8.5,c:'#cdd0d4',m:'pu',grv:{bot:{n:39,w:.5,d:.36}}}]};
+try{ if(location.hash.length>1) D=Object.assign(D,JSON.parse(decodeURIComponent(location.hash.slice(1)))); }catch(e){}
+document.title='Layra · '+D.n+' · Vista realistica';
+document.getElementById('tit').textContent=D.n;
+
+// --- renderer e scena
+const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setSize(innerWidth,innerHeight);
+renderer.toneMapping=THREE.NeutralToneMapping;   // colori fedeli, bianchi puliti
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFShadowMap;
+document.body.appendChild(renderer.domElement);
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0xf4f5f7);
+const pmrem=new THREE.PMREMGenerator(renderer);
+scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
+scene.environmentIntensity=1.0;
+
+const camera=new THREE.PerspectiveCamera(35,innerWidth/innerHeight,0.05,50);
+camera.position.set(2.1,1.35,2.3);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.target.set(0,0.1,0);
+controls.enableDamping=true;
+controls.maxPolarAngle=Math.PI*0.49;
+
+const sun=new THREE.DirectionalLight(0xffffff,1.2);   // luce principale (softbox)
+sun.position.set(1.8,3,1.2);
+sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+Object.assign(sun.shadow.camera,{left:-1.7,right:1.7,top:1.7,bottom:-1.7});
+sun.shadow.radius=9;
+sun.shadow.bias=-0.0004;
+scene.add(sun);
+const fill=new THREE.DirectionalLight(0xffffff,0.45); fill.position.set(-2.5,1.2,1.5); scene.add(fill);   // luce di riempimento
+const rim=new THREE.DirectionalLight(0xffffff,0.5); rim.position.set(-1,1.6,-2.5); scene.add(rim);       // controluce sui bordi
+
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(12,12),new THREE.ShadowMaterial({opacity:0.12}));
+floor.rotation.x=-Math.PI/2;
+floor.receiveShadow=true;
+scene.add(floor);
+
+// --- foam: celle morbide (versione approvata)
+let cellMap=null;
+function poreNormalMap(size=512){
+  const c=document.createElement('canvas'); c.width=c.height=size;
+  const g=c.getContext('2d');
+  g.fillStyle='#fff'; g.fillRect(0,0,size,size);
+  for(let i=0;i<5200;i++){
+    const x=Math.random()*size, y=Math.random()*size, r=1.5+Math.random()*4.5;
+    for(const ox of [-size,0,size]) for(const oy of [-size,0,size]){
+      const px=x+ox, py=y+oy;
+      if(px<-r||px>size+r||py<-r||py>size+r) continue;
+      const grd=g.createRadialGradient(px,py,0,px,py,r);
+      grd.addColorStop(0,'rgba(0,0,0,0.6)'); grd.addColorStop(1,'rgba(0,0,0,0)');
+      g.fillStyle=grd; g.beginPath(); g.arc(px,py,r,0,Math.PI*2); g.fill();
+    }
+  }
+  const cc=document.createElement('canvas'); cc.width=cc.height=size;
+  const gc=cc.getContext('2d');
+  gc.fillStyle='#fff'; gc.fillRect(0,0,size,size);
+  gc.globalAlpha=0.22; gc.drawImage(c,0,0);
+  cellMap=new THREE.CanvasTexture(cc);
+  cellMap.wrapS=cellMap.wrapT=THREE.RepeatWrapping;
+  cellMap.colorSpace=THREE.SRGBColorSpace;
+  const h=g.getImageData(0,0,size,size).data;
+  const out=g.createImageData(size,size);
+  const H=(x,y)=>h[(((y+size)%size)*size+((x+size)%size))*4]/255;
+  const s=4.5;
+  for(let y=0;y<size;y++) for(let x=0;x<size;x++){
+    const dx=(H(x+1,y)-H(x-1,y))*s, dy=(H(x,y+1)-H(x,y-1))*s;
+    const l=Math.hypot(dx,dy,1), i=(y*size+x)*4;
+    out.data[i]=(-dx/l*0.5+0.5)*255; out.data[i+1]=(-dy/l*0.5+0.5)*255; out.data[i+2]=(1/l*0.5+0.5)*255; out.data[i+3]=255;
+  }
+  g.putImageData(out,0,0);
+  const t=new THREE.CanvasTexture(c);
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;
+  t.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+const pores=poreNormalMap();
+
+function boxUV(geo,tile=0.12){
+  const p=geo.attributes.position, n=geo.attributes.normal, uv=geo.attributes.uv;
+  for(let i=0;i<p.count;i++){
+    const ax=Math.abs(n.getX(i)), ay=Math.abs(n.getY(i)), az=Math.abs(n.getZ(i));
+    const x=p.getX(i), y=p.getY(i), z=p.getZ(i);
+    if(ay>=ax&&ay>=az) uv.setXY(i,x/tile,z/tile);
+    else if(ax>=az) uv.setXY(i,z/tile,y/tile);
+    else uv.setXY(i,x/tile,y/tile);
+  }
+  uv.needsUpdate=true;
+}
+function foamMat(color,k=0.8){
+  return new THREE.MeshPhysicalMaterial({
+    color, roughness:0.8, metalness:0,
+    map:cellMap, normalMap:pores, normalScale:new THREE.Vector2(k,k),
+    sheen:0.7, sheenRoughness:0.6, sheenColor:new THREE.Color(0xffffff)
+  });
+}
+
+// --- profili: curva inferiore e superiore in funzione della lunghezza, poi estrusione sulla larghezza
+const L=Math.max(0.5,(+D.L||190)/100), W=Math.max(0.4,(+D.W||160)/100);
+const N=1600, xs=[...Array(N+1)].map((_,i)=>-L/2+L*i/N);
+const cm=x=>(x+L/2)*100;                       // posizione in cm dall'inizio
+function layer(bottom,top,holes=[]){
+  const s=new THREE.Shape(); s.moveTo(xs[0],bottom(0));
+  for(let i=1;i<=N;i++) s.lineTo(xs[i],bottom(i));
+  for(let i=N;i>=0;i--) s.lineTo(xs[i],top(i));
+  s.closePath();
+  s.holes.push(...holes);
+  let g=new THREE.ExtrudeGeometry(s,{depth:W,bevelEnabled:false,steps:1,curveSegments:20});
+  g.translate(0,0,-W/2);
+  g=toCreasedNormals(g,Math.PI/5);
+  boxUV(g);
+  return g;
+}
+const X190=i=>cm(xs[i])*190/(L*100);           // posizioni di Layra (cm su 190)
+const crestPh=(cr,n)=>cr&&cr.length>1
+  ? x=>{let k=0;while(k<cr.length-2&&x>cr[k+1])k++;return k+(x-cr[k])/(cr[k+1]-cr[k])}
+  : x=>x/190*n;
+// bugnato a uovo: superficie superiore a rilievi su lunghezza e larghezza
+function eggSlab(z0,h,e){
+  const n=e.n||40, m=e.m||34, amp=Math.min((e.d||1.6)/100,h*0.6);
+  const g=new THREE.BoxGeometry(L,h,W,n*6,1,m*6), p=g.attributes.position;
+  for(let i=0;i<p.count;i++) if(p.getY(i)>0){
+    const b=0.5+0.5*Math.sin(2*Math.PI*n*(p.getX(i)+L/2)/L)*Math.sin(2*Math.PI*m*(p.getZ(i)+W/2)/W);
+    p.setY(i,p.getY(i)-amp*(1-b));
+  }
+  g.computeVertexNormals(); g.translate(0,z0+h/2,0); boxUV(g); return g;
+}
+// ogni strato: curva inferiore e superiore ricavate dai parametri della lastra; quelli non riconosciuti restano piani
+const ly=[...(D.ly||[])].reverse();              // dal basso verso l'alto
+let z=0, detail=0; const parts=[];
+ly.forEach(l=>{
+  const h=Math.max(0.005,(+l.h||2)/100), z0=z, z1=z+h;
+  let bot=()=>z0, top=()=>z1; const holes=[];
+  const conv=(n,base)=>i=>base+0.015*Math.sin(2*Math.PI*n*(xs[i]+L/2)/L);
+  if(l.conv==='down'){bot=conv(l.cn||24,z0);detail++}
+  if(l.conv==='up'){top=conv(l.cn||24,z1);detail++}
+  const gb=l.grv&&l.grv.bot, gt=l.grv&&l.grv.top;
+  if(gb){const P=L/(gb.n||30), w=gb.w||.5, d=(gb.d||.3)*h*0.6;
+    bot=i=>{const f=((xs[i]+L/2)/P)%1, t=(f-(0.5-w/2))/w;return z0+(t>0&&t<1?d*Math.pow(Math.sin(Math.PI*t),0.8):0)};detail++}
+  if(gt&&gt.wave){const ph=crestPh(gt.cr,gt.n||30), d=Math.min((gt.d||.4)*h,h*0.6);
+    top=i=>z1-d*(0.5-0.5*Math.cos(2*Math.PI*ph(X190(i))));detail++}
+  if(l.ribz){const zs=l.ribz, ph=x=>{for(const [a,b,n] of zs) if(x<=b) return (x-a)/(b-a)*n;return 0};
+    top=i=>z1-0.012*(1-Math.pow(Math.abs(Math.sin(Math.PI*ph(X190(i)))),0.5));detail++}
+  if(l.sideHoles){const n=l.cn||24;for(let k=0;k<n;k+=2) holes.push(new THREE.Path().absarc(-L/2+(k+0.75)*L/n,z0+h*0.42,0.008,0,Math.PI*2,true))}
+  const smooth=/gel|mem|cost|lat/.test(l.m||'');
+  const g=l.egg?(detail++,eggSlab(z0,h,l.egg)):layer(bot,top,holes);
+  parts.push([g,l.c||l.box||'#dddddd',smooth?0.6:0.8]);
+  z=z1;
+});
+if(!parts.length) parts.push([new THREE.BoxGeometry(L,0.2,W).translate(0,0.1,0),'#dddddd']);
+document.getElementById('sub').textContent=detail?'Sagomature lette dai dati di Layra':'Spessori e colori reali · lastre piane';
+const mats=[], meshes=[];
+for(const [g,c,k] of parts){
+  const m=new THREE.Mesh(g,foamMat(c,k)); m.castShadow=m.receiveShadow=true;
+  mats.push(m.material); meshes.push(m); scene.add(m);
+}
+const tot=meshes.reduce((a,m)=>{m.geometry.computeBoundingBox();return Math.max(a,m.geometry.boundingBox.max.y)},0);
+const GAP=Math.max(0.06,tot*0.35);
+controls.target.set(0,(tot+GAP*(meshes.length-1))/2,0);
+
+// --- ombre negli incavi
+let composer=null, ao=null;
+try{
+  composer=new EffectComposer(renderer);
+  composer.addPass(new RenderPass(scene,camera));
+  ao=new GTAOPass(scene,camera,innerWidth,innerHeight);
+  ao.updateGtaoMaterial({radius:0.07,distanceExponent:1,thickness:1,scale:1.0});
+  ao.blendIntensity=1;
+  composer.addPass(ao);
+  composer.addPass(new OutputPass());
+}catch(e){ console.warn('AO non disponibile',e); composer=null; }
+
+// --- esploso / assemblato
+const bAss=document.getElementById('bAss'), bEsp=document.getElementById('bEsp');
+let explode=1, explodeT=1;
+const setEx=v=>{explodeT=v; bEsp.classList.toggle('on',v===1); bAss.classList.toggle('on',v===0); stopHD();};
+bEsp.onclick=()=>setEx(1); bAss.onclick=()=>setEx(0);
+const place=()=>meshes.forEach((m,i)=>m.position.y=i*GAP*explode);
+
+// --- Render HD: path tracing nel browser (three-gpu-pathtracer, gratuito e open source)
+const bHD=document.getElementById('bHD'), bDL=document.getElementById('bDL');
+const MAXS=400; let HD=null;
+const floorHD=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.MeshStandardMaterial({color:0xf4f5f7,roughness:0.95}));
+floorHD.rotation.x=-Math.PI/2; floorHD.visible=false; scene.add(floorHD);
+async function startHD(){
+  bHD.textContent='Render HD…'; bHD.classList.add('on');
+  try{
+    const {WebGLPathTracer,GradientEquirectTexture}=await import('three-gpu-pathtracer');
+    explode=explodeT; place();
+    const env=new GradientEquirectTexture(); env.topColor.set(0xffffff); env.bottomColor.set(0xd9dce1); env.update();
+    HD={pt:new WebGLPathTracer(renderer),oldEnv:scene.environment};
+    HD.box=new THREE.RectAreaLight(0xffffff,5,2.6,1.6); HD.box.position.set(0.6,2.6,1.2); HD.box.lookAt(0,0.1,0); scene.add(HD.box);
+    scene.environment=env; floor.visible=false; floorHD.visible=true;
+    HD.pt.tiles.set(2,2);
+    HD.pt.setScene(scene,camera);
+  }catch(e){ console.error(e); HD=null; floor.visible=true; floorHD.visible=false; bHD.classList.remove('on'); bHD.textContent='Render HD non disponibile'; }
+}
+function stopHD(){
+  if(!HD) return;
+  scene.environment=HD.oldEnv; scene.remove(HD.box); floor.visible=true; floorHD.visible=false;
+  try{HD.pt.dispose&&HD.pt.dispose()}catch(e){}
+  HD=null; bHD.textContent='Render HD'; bHD.classList.remove('on'); bDL.hidden=true;
+}
+bHD.onclick=()=>HD?stopHD():startHD();
+controls.addEventListener('start',stopHD);
+bDL.onclick=()=>{const a=document.createElement('a');a.download=D.n+' render HD.png';a.href=renderer.domElement.toDataURL('image/png');a.click();};
+
+addEventListener('resize',()=>{
+  stopHD();
+  camera.aspect=innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth,innerHeight);
+  if(composer) composer.setSize(innerWidth,innerHeight);
+});
+
+renderer.setAnimationLoop(()=>{
+  if(HD){
+    if(HD.pt.samples<MAXS){
+      HD.pt.renderSample();
+      bHD.textContent='Render HD '+Math.min(100,Math.round(HD.pt.samples/MAXS*100))+'%';
+      if(HD.pt.samples>=MAXS){ bHD.textContent='✓ Render HD'; bDL.hidden=false; }
+    }
+    return;
+  }
+  explode+=(explodeT-explode)*0.12; place();
+  controls.update();
+  composer?composer.render():renderer.render(scene,camera);
+});
+</script>
+</body>
+</html>
