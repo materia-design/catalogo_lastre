@@ -638,6 +638,12 @@ try{if(!localStorage.getItem('sp-mb-seed-d7l')){let list=JSON.parse(localStorage
 try{if(!localStorage.getItem('sp-mb-seed-ofvb')){let list=JSON.parse(localStorage.getItem('sp-mb-models'))||[];['Orange Feel','Vita Black'].forEach(nm=>{const p=PRESETS.find(x=>x.name===nm);
  if(p&&!list.some(m=>m.name===nm&&(m.cat||'Magazzino')==='Magazzino'))list.push(presetModel(p))});localStorage.setItem('sp-mb-models',JSON.stringify(list));localStorage.setItem('sp-mb-seed-ofvb','1')}}catch(e){}
 try{if(!localStorage.getItem('sp-mb-seed-pk2')){let list=JSON.parse(localStorage.getItem('sp-mb-models'))||[];['Pocket 7 zone','Pocket 5 zone Green'].forEach(nm=>{const p=PRESETS.find(x=>x.name===nm);if(p&&!list.some(m=>m.name===nm&&(m.cat||'Magazzino')==='Magazzino'))list.push(presetModel(p))});localStorage.setItem('sp-mb-models',JSON.stringify(list));localStorage.setItem('sp-mb-seed-pk2','1')}}catch(e){}
+// Evocore: nuova lastra aggiunta una volta; Evocore medicale con sponde a filo dei moduli (aggiorna anche le copie già salvate)
+try{if(!localStorage.getItem('sp-mb-seed-evo1')){let list=JSON.parse(localStorage.getItem('sp-mb-models'))||[];const pe=PRESETS.find(x=>x.name==='Evocore'),pm=PRESETS.find(x=>x.name==='Evocore medicale');
+ if(pe&&!list.some(m=>m.name==='Evocore'&&(m.cat||'Magazzino')==='Magazzino'))list.push(presetModel(pe));
+ const fx=m=>{if(m&&m.name==='Evocore medicale'&&pm)m.layers=clone(pm.layers)};list.forEach(fx);localStorage.setItem('sp-mb-models',JSON.stringify(list));
+ const cur=JSON.parse(localStorage.getItem('sp-mb-current')||'null');if(cur&&cur.name==='Evocore medicale'){fx(cur);localStorage.setItem('sp-mb-current',JSON.stringify(cur))}
+ if(S&&S.name==='Evocore medicale'&&pm)S.layers=clone(pm.layers);localStorage.setItem('sp-mb-seed-evo1','1')}}catch(e){}
 try{if(!localStorage.getItem('sp-mb-seed-tp')){let list=JSON.parse(localStorage.getItem('sp-mb-models'))||[];['Topper SuperAir','Topper Nuvola Ceramic','Topper BiComfort'].forEach(nm=>{const p=PRESETS.find(x=>x.name===nm);
  if(p&&!list.some(m=>m.name===nm&&(m.cat||'Magazzino')==='Magazzino'))list.push(presetModel(p))});localStorage.setItem('sp-mb-models',JSON.stringify(list));localStorage.setItem('sp-mb-seed-tp','1')}}catch(e){}
 // Base Rainbow Foam rifatta dalla nuova foto (gradini dell'incastro, piazze capovolte, fori e canali): aggiornata la copia salvata
