@@ -16,6 +16,16 @@ html,body{margin:0;height:100%;background:#eef0f2;font-family:Montserrat,Poppins
 #bar .seg button.on{background:#1d2b4a;color:#fff}
 #bar .hd.on{background:#3a9d23;color:#fff;border-color:#3a9d23}
 #hint{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);font-size:12px;color:#68738a;text-align:center}
+#vx{position:absolute;inset:0;background:#eef0f2;display:none;z-index:5}
+#vx.on{display:block}
+#vx iframe{width:100%;height:100%;border:0}
+#vxSet{position:absolute;top:60px;left:50%;transform:translateX(-50%);z-index:6;background:#fff;border-radius:14px;padding:14px 16px;box-shadow:0 6px 24px rgba(0,0,0,.12);font-size:13px;width:min(460px,90vw);display:none}
+#vxSet.on{display:block}
+#vxSet input{width:100%;box-sizing:border-box;font:inherit;padding:8px 10px;border:1px solid #e1e5ea;border-radius:10px;margin:8px 0}
+#vxSet button{font:inherit;font-size:13px;min-height:30px;padding:0 12px;border:1px solid #e1e5ea;background:#fff;border-radius:999px;cursor:pointer;margin-right:6px}
+#vxSet button.ok{background:#1d2b4a;color:#fff;border-color:#1d2b4a}
+#bar{z-index:7}
+#bar #bVX.on{background:#1d2b4a;color:#fff;border-color:#1d2b4a}
 </style>
 <script type="importmap">
 {"imports":{
@@ -30,9 +40,25 @@ html,body{margin:0;height:100%;background:#eef0f2;font-family:Montserrat,Poppins
 <body>
 <div id="bar">
   <div class="seg"><button id="bEsp" class="on">Esploso</button><button id="bAss">Assemblato</button></div>
-  <button id="bHD" class="hd">Render HD</button><button id="bDL" class="hd" hidden>Scarica PNG</button>
+  <button id="bVX">Vectary</button><button id="bHD" class="hd">Render HD</button><button id="bDL" class="hd" hidden>Scarica PNG</button>
 </div>
 <div id="ui"><b id="tit">Layra</b><span id="sub"></span></div>
+<div id="vx"><iframe id="vxF" allow="xr-spatial-tracking; fullscreen" allowfullscreen></iframe></div>
+<div id="vxSet"><b>Link Vectary di questo modello</b><br><span style="color:#68738a">In Vectary: Share → copia il link pubblico (app.vectary.com/p/…) e incollalo qui.</span>
+<input id="vxIn" placeholder="https://app.vectary.com/p/..."><button class="ok" id="vxOk">Salva e mostra</button><button id="vxDel">Rimuovi link</button><button id="vxNo">Chiudi</button></div>
+<script>
+(()=>{const $=i=>document.getElementById(i);let D={};try{D=JSON.parse(decodeURIComponent(location.hash.slice(1)))}catch(e){}
+let vx=D.vx||'';const ok=u=>/^https:\/\/(app\.)?vectary\.com\//i.test(u);
+const show=on=>{if(on&&vx){if($('vxF').src!==vx)$('vxF').src=vx}$('vx').classList.toggle('on',on);$('bVX').classList.toggle('on',on);$('bVX').textContent=on?'Torna a Layra 3D':'Vectary'};
+const set=on=>{$('vxSet').classList.toggle('on',on);if(on){$('vxIn').value=vx;$('vxIn').focus()}};
+$('bVX').onclick=()=>{if($('vx').classList.contains('on'))return show(false);vx?show(true):set(true)};
+$('bVX').oncontextmenu=e=>{e.preventDefault();set(true)};
+$('vxOk').onclick=()=>{const u=$('vxIn').value.trim();if(!ok(u)){$('vxIn').style.borderColor='#d33';return}
+ vx=u;try{opener&&opener.__setVx&&opener.__setVx(u)}catch(e){}set(false);show(true)};
+$('vxDel').onclick=()=>{vx='';try{opener&&opener.__setVx&&opener.__setVx('')}catch(e){}$('vxF').src='about:blank';set(false);show(false)};
+$('vxNo').onclick=()=>set(false);
+$('bVX').title='Vista Vectary del modello · tasto destro per cambiare il link';})();
+</script>
 <div id="hint">Trascina per ruotare · rotellina per zoom · Render HD calcola un'immagine fotorealistica</div>
 
 <script type="module">
