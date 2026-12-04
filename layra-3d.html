@@ -144,7 +144,7 @@ function foamMat(color,k=0.8){
   return new THREE.MeshPhysicalMaterial({
     color, roughness:0.8, metalness:0,
     map:cellMap, normalMap:pores, normalScale:new THREE.Vector2(k,k),
-    sheen:0.7, sheenRoughness:0.6, sheenColor:new THREE.Color(0xffffff)
+    sheen:0.7, sheenRoughness:0.6, sheenColor:new THREE.Color(color).lerp(new THREE.Color(0xffffff),0.35)
   });
 }
 
@@ -187,6 +187,10 @@ ly.forEach(l=>{
   const conv=(n,base)=>i=>base+0.015*Math.sin(2*Math.PI*n*(xs[i]+L/2)/L);
   if(l.conv==='down'){bot=conv(l.cn||24,z0);detail++}
   if(l.conv==='up'){top=conv(l.cn||24,z1);detail++}
+  // profili misurati di Layra (cm lungo la lunghezza, + = più in basso): bordo superiore (pt) e inferiore (pb)
+  const prf=(a,x)=>{const n=a.length-1,s2=Math.max(0,Math.min(1,x))*n,k=Math.min(n-1,Math.floor(s2)),f=s2-k;return (+a[k])*(1-f)+(+a[k+1])*f};
+  if(Array.isArray(l.pt)&&l.pt.length>1){const A=l.pt;top=i=>z1-prf(A,i/N)/100;if(A.some(v=>+v))detail++}
+  if(Array.isArray(l.pb)&&l.pb.length>1){const A=l.pb;bot=i=>z0-prf(A,i/N)/100;if(A.some(v=>+v))detail++}
   const gb=l.grv&&l.grv.bot, gt=l.grv&&l.grv.top;
   if(gb){const P=L/(gb.n||30), w=gb.w||.5, d=(gb.d||.3)*h*0.6;
     bot=i=>{const f=((xs[i]+L/2)/P)%1, t=(f-(0.5-w/2))/w;return z0+(t>0&&t<1?d*Math.pow(Math.sin(Math.PI*t),0.8):0)};detail++}
@@ -194,6 +198,19 @@ ly.forEach(l=>{
     top=i=>z1-d*(0.5-0.5*Math.cos(2*Math.PI*ph(X190(i))));detail++}
   if(l.ribz){const zs=l.ribz, ph=x=>{for(const [a,b,n] of zs) if(x<=b) return (x-a)/(b-a)*n;return 0};
     top=i=>z1-0.012*(1-Math.pow(Math.abs(Math.sin(Math.PI*ph(X190(i)))),0.5));detail++}
+  // fori e asole visti sui lati lunghi (canali passanti su tutta la larghezza): tondi, a chiave, rettangolari; quelli che toccano il bordo diventano tagli aperti
+  if(Array.isArray(l.fh)){const cuts=[],T0=top,B0=bot,ix=x=>Math.max(0,Math.min(N,Math.round((x+L/2)/L*N)));
+    l.fh.forEach(F=>{const bt=F.ref==='bot'||F.sh==='key'||F.sh==='slit';(F.at||[]).forEach(e=>{
+      const c=Array.isArray(e)?e[0]:e,w=((Array.isArray(e)&&e[1]!=null)?e[1]:(F.w||1))/2,hh=(Array.isArray(e)&&e[2]!=null)?e[2]:(F.h||1),zo=+(F.z||0),x=-L/2+c/190*L,i=ix(x),ref=bt?B0(i):T0(i),Y=d=>ref+(bt?1:-1)*d/100;
+      if(F.sh==='circ'||F.sh==='key'){const r=w/100,cy=Y(F.sh==='key'?zo:zo+w);holes.push(new THREE.Path().absarc(x,cy,r,0,2*Math.PI,true));
+        if(F.sh==='key')cuts.push({x0:x-0.0007,x1:x+0.0007,d:Math.max(0,zo)/100,bt})}
+      else if(F.sh==='slit')cuts.push({x0:x-0.0009,x1:x+0.0009,d:hh/100,bt});
+      else if(zo<=0.05)cuts.push({x0:x-w/100,x1:x+w/100,d:hh/100,bt});
+      else{const a2=Y(zo),b2=Y(zo+hh),hp=new THREE.Path();hp.moveTo(x-w/100,a2);hp.lineTo(x-w/100,b2);hp.lineTo(x+w/100,b2);hp.lineTo(x+w/100,a2);hp.closePath();holes.push(hp)}
+      detail++})});
+    if(cuts.length){const dt=cuts.filter(q=>!q.bt),db=cuts.filter(q=>q.bt);
+      if(dt.length)top=i=>{const x=xs[i];let v=T0(i);for(const q of dt)if(x>=q.x0&&x<=q.x1)v=Math.min(v,T0(i)-q.d);return v};
+      if(db.length)bot=i=>{const x=xs[i];let v=B0(i);for(const q of db)if(x>=q.x0&&x<=q.x1)v=Math.max(v,B0(i)+q.d);return v}}}
   if(l.sideHoles){const n=l.cn||24;for(let k=0;k<n;k+=2) holes.push(new THREE.Path().absarc(-L/2+(k+0.75)*L/n,z0+h*0.42,0.008,0,Math.PI*2,true))}
   const smooth=/gel|mem|cost|lat/.test(l.m||'');
   const g=l.egg?(detail++,eggSlab(z0,h,l.egg)):layer(bot,top,holes);
@@ -201,7 +218,11 @@ ly.forEach(l=>{
   z=z1;
 });
 if(!parts.length) parts.push([new THREE.BoxGeometry(L,0.2,W).translate(0,0.1,0),'#dddddd']);
-document.getElementById('sub').textContent=detail?'Sagomature lette dai dati di Layra':'Spessori e colori reali · lastre piane';
+// controllo onesto: gli strati con sagomature che la vista 3D non sa ancora riprodurre vengono indicati
+const TODO={box:'box perimetrale',zone:'zone',zp:'molle a zone',d7:'onde a dente',cr:'creste',arch:'archi',cells:'celle',scal:'bordo a onde',strips:'fasce',slots:'asole',hooks:'uncini',grid:'griglia',ond:'fondo a ondine',ovals:'fori ovali',bcut:'tagli sotto',teeth:'dentini',tcut:'tagli',segs:'segmenti',marble:'marmorizzato',fiber:'fibra',vents:'aerazioni',tl:'inserti',split:'doppia densità',hookTop:'uncini',wa:'onda',gr:'cubetti/moduli',rw:'sponde',gp:'granuli'};
+const MTODO={mz:'moduli a zone',gran:'agglomerato',rail:'base a vasca',mol:'molle',top:'trapunta',mini:'minimolle',air:'canali aria',bug:'bugnato',tiles:'inserti',alt:'lattice/cocco',wf:'doppia lastra'};
+const miss=[];(D.ly||[]).forEach(l=>{const w=[];if(MTODO[l.m])w.push(MTODO[l.m]);for(const k in TODO)if(l[k]&&!(k==='wa'&&(l.pt||l.pb)))w.push(TODO[k]);if(w.length)miss.push((l.lab||l.m)+': '+[...new Set(w)].join(', '))});
+document.getElementById('sub').innerHTML=miss.length?'<span style="color:#b5541c">Vista 3D semplificata: non ancora riprodotti</span><br>'+miss.map(t=>t.replace(/[<>&]/g,'')).join('<br>'):(detail?'Sagomature, curve e fori letti dai dati di Layra':'Spessori e colori reali · lastre piane');
 const mats=[], meshes=[];
 for(const [g,c,k] of parts){
   const m=new THREE.Mesh(g,foamMat(c,k)); m.castShadow=m.receiveShadow=true;
