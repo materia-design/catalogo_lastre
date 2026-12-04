@@ -117,17 +117,18 @@ scene.add(floor);
 
 // --- foam: celle morbide (versione approvata)
 let cellMap=null;
-function poreNormalMap(size=512){
+function poreNormalMap(size=1024){
   const c=document.createElement('canvas'); c.width=c.height=size;
   const g=c.getContext('2d');
   g.fillStyle='#fff'; g.fillRect(0,0,size,size);
-  for(let i=0;i<5200;i++){
-    const x=Math.random()*size, y=Math.random()*size, r=1.5+Math.random()*4.5;
+  // poliuretano a celle aperte: celle grandi + microcelle fitte (due scale, come la schiuma vera)
+  for(let i=0;i<26000;i++){
+    const big=i<9000, x=Math.random()*size, y=Math.random()*size, r=big?2+Math.random()*6:0.7+Math.random()*1.6;
     for(const ox of [-size,0,size]) for(const oy of [-size,0,size]){
       const px=x+ox, py=y+oy;
       if(px<-r||px>size+r||py<-r||py>size+r) continue;
       const grd=g.createRadialGradient(px,py,0,px,py,r);
-      grd.addColorStop(0,'rgba(0,0,0,0.6)'); grd.addColorStop(1,'rgba(0,0,0,0)');
+      grd.addColorStop(0,big?'rgba(0,0,0,0.6)':'rgba(0,0,0,0.45)'); grd.addColorStop(1,'rgba(0,0,0,0)');
       g.fillStyle=grd; g.beginPath(); g.arc(px,py,r,0,Math.PI*2); g.fill();
     }
   }
@@ -138,6 +139,11 @@ function poreNormalMap(size=512){
   cellMap=new THREE.CanvasTexture(cc);
   cellMap.wrapS=cellMap.wrapT=THREE.RepeatWrapping;
   cellMap.colorSpace=THREE.SRGBColorSpace;
+  // ruvidità variabile: dentro le celle la luce si spegne (più opaco), sulle pareti un filo di riflesso
+  const rc=document.createElement('canvas'); rc.width=rc.height=size;
+  const gr=rc.getContext('2d'); gr.fillStyle='#d0d0d0'; gr.fillRect(0,0,size,size);
+  gr.globalCompositeOperation='lighter'; gr.globalAlpha=0.5; gr.filter='invert(1)'; gr.drawImage(c,0,0);
+  roughMap=new THREE.CanvasTexture(rc); roughMap.wrapS=roughMap.wrapT=THREE.RepeatWrapping;
   const h=g.getImageData(0,0,size,size).data;
   const out=g.createImageData(size,size);
   const H=(x,y)=>h[(((y+size)%size)*size+((x+size)%size))*4]/255;
@@ -153,7 +159,7 @@ function poreNormalMap(size=512){
   t.anisotropy=renderer.capabilities.getMaxAnisotropy();
   return t;
 }
-const pores=poreNormalMap();
+let roughMap; const pores=poreNormalMap();
 
 function boxUV(geo,tile=0.12){
   const p=geo.attributes.position, n=geo.attributes.normal, uv=geo.attributes.uv;
@@ -166,11 +172,16 @@ function boxUV(geo,tile=0.12){
   }
   uv.needsUpdate=true;
 }
-function foamMat(color,k=0.8){
+// resa poliuretano per tipo: PU/HR porosa e opaca · memory più chiusa e vellutata · gel liscio con leggero riflesso
+const FOAM={pu:{r:0.95,n:1,sh:0.75,cc:0},mem:{r:0.82,n:0.7,sh:0.9,cc:0},gel:{r:0.6,n:0.45,sh:0.4,cc:0.25}};
+function foamMat(color,k=0.8,m){
+  const f=FOAM[m]||FOAM.pu, kk=k*f.n;
   return new THREE.MeshPhysicalMaterial({
-    color, roughness:0.8, metalness:0,
-    map:cellMap, normalMap:pores, normalScale:new THREE.Vector2(k,k),
-    sheen:0.7, sheenRoughness:0.6, sheenColor:new THREE.Color(color).lerp(new THREE.Color(0xffffff),0.35)
+    color, roughness:f.r, roughnessMap:roughMap, metalness:0,
+    map:cellMap, normalMap:pores, normalScale:new THREE.Vector2(kk,kk),
+    sheen:f.sh, sheenRoughness:0.55, sheenColor:new THREE.Color(color).lerp(new THREE.Color(0xffffff),0.4),
+    clearcoat:f.cc, clearcoatRoughness:0.5,
+    specularIntensity:0.35   // la schiuma non "luccica": riflesso speculare ridotto
   });
 }
 
@@ -240,7 +251,7 @@ ly.forEach(l=>{
   if(l.sideHoles){const n=l.cn||24;for(let k=0;k<n;k+=2) holes.push(new THREE.Path().absarc(-L/2+(k+0.75)*L/n,z0+h*0.42,0.008,0,Math.PI*2,true))}
   const smooth=/gel|mem|cost|lat/.test(l.m||'');
   const g=l.egg?(detail++,eggSlab(z0,h,l.egg)):layer(bot,top,holes);
-  parts.push([g,l.c||l.box||'#dddddd',smooth?0.6:0.8]);
+  parts.push([g,l.c||l.box||'#dddddd',smooth?0.6:0.8,l.m]);
   z=z1;
 });
 if(!parts.length) parts.push([new THREE.BoxGeometry(L,0.2,W).translate(0,0.1,0),'#dddddd']);
@@ -250,8 +261,8 @@ const MTODO={mz:'moduli a zone',gran:'agglomerato',rail:'base a vasca',mol:'moll
 const miss=[];(D.ly||[]).forEach(l=>{const w=[];if(MTODO[l.m])w.push(MTODO[l.m]);for(const k in TODO)if(l[k]&&!(k==='wa'&&(l.pt||l.pb)))w.push(TODO[k]);if(w.length)miss.push((l.lab||l.m)+': '+[...new Set(w)].join(', '))});
 document.getElementById('sub').innerHTML=miss.length?'<span style="color:#b5541c">Vista 3D semplificata: non ancora riprodotti</span><br>'+miss.map(t=>t.replace(/[<>&]/g,'')).join('<br>'):(detail?'Sagomature, curve e fori letti dai dati di Layra':'Spessori e colori reali · lastre piane');
 const mats=[], meshes=[];
-for(const [g,c,k] of parts){
-  const m=new THREE.Mesh(g,foamMat(c,k)); m.castShadow=m.receiveShadow=true;
+for(const [g,c,k,mt] of parts){
+  const m=new THREE.Mesh(g,foamMat(c,k,mt)); m.castShadow=m.receiveShadow=true;
   mats.push(m.material); meshes.push(m); scene.add(m);
 }
 const tot=meshes.reduce((a,m)=>{m.geometry.computeBoundingBox();return Math.max(a,m.geometry.boundingBox.max.y)},0);
