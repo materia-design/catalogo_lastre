@@ -53,6 +53,7 @@ h2{font-size:13px;margin:0 0 6px;font-weight:700}
 .exvw .exv.none{display:none}
 .exv.tpw .fil{background:var(--orange)}.exv.tpw .kn{border-color:var(--orange)}.exv.tpw .tip{background:var(--orange)}
 .exv.tpw .trk{height:84px}
+.exv.mlw .fil{background:#1f9e74}.exv.mlw .kn{border-color:#1f9e74}.exv.mlw .tip{background:#1f9e74}.exv.mlw .trk{height:84px}.exv.mlw{padding-top:3px}.exv.mlw .cap text{fill:#1f9e74}
 .exv .cap{display:block;width:36px;height:18px;margin:-2px 0 -7px;overflow:visible}.exv.tpw,.exv.lsw{padding-top:3px}.exv.lsw .cap text{fill:var(--navy)}.exv .cap text{font-size:7.4px;font-weight:700;letter-spacing:.03em;fill:var(--orange);font-family:inherit}
 .svd.tpdd{flex:.65 1 0;min-width:0;max-width:240px}
 #tpL{left:auto;right:0;width:max-content;min-width:100%;max-width:min(340px,calc(100vw - 24px))}
@@ -305,7 +306,7 @@ textarea{min-height:44px;resize:vertical}
  </div>
  <div class="gwrap"><aside class="gside" id="gSide" aria-label="Filtri lastre"></aside><div class="gmain"><div class="figwrap">
  <div class="fig" id="fig"><div class="molP" id="molP" hidden></div><svg id="cut" role="img" aria-label="Esploso del materasso"></svg><svg id="fxdefs" width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true" focusable="false"><defs id="fxd"></defs></svg><img id="spr" alt="" aria-hidden="true" style="position:absolute;left:0;top:0;display:none;pointer-events:none;transform-origin:0 0"><canvas id="anc" aria-hidden="true" style="position:absolute;left:0;top:0;display:none;pointer-events:none;transform-origin:0 0"></canvas><svg id="lab" aria-hidden="true" style="pointer-events:none;will-change:transform"></svg><svg id="labl" aria-hidden="true" style="pointer-events:none;will-change:transform"></svg><svg id="labx" aria-hidden="true" style="position:absolute;left:0;top:0;display:none;pointer-events:none;transform-origin:0 0;overflow:visible"></svg>
-<div class="exvw" id="exvw"><div class="exv tpw none" id="tpv" aria-label="Distanza tra gli strati del topper"><svg class="cap" viewBox="0 0 40 20" aria-hidden="true"><defs><path id="tpArc" d="M7.5 19.5 A12.5 12.5 0 0 1 32.5 19.5"/></defs><text><textPath href="#tpArc" startOffset="50%" text-anchor="middle">TOPPER</textPath></text></svg><button id="tpP" aria-label="Aumenta distanza tra gli strati del topper" title="Più distanza nel topper">+</button><div class="trk" id="tpT" role="slider" tabindex="0" aria-label="Distanza tra gli strati del topper" aria-valuemin="0" aria-valuemax="250" aria-valuenow="0"><div class="fil" id="tpF"></div><div class="kn" id="tpK"></div></div><button id="tpM" aria-label="Riduci distanza tra gli strati del topper" title="Meno distanza nel topper">−</button><span class="tip" id="tpTip">0%</span></div><div class="exv lsw" id="exv" aria-label="Distanza tra le lastre"><svg class="cap" viewBox="0 0 40 20" aria-hidden="true"><defs><path id="lsArc" d="M7.5 19.5 A12.5 12.5 0 0 1 32.5 19.5"/></defs><text><textPath href="#lsArc" startOffset="50%" text-anchor="middle">LASTRA</textPath></text></svg><button id="exP" aria-label="Aumenta distanza tra le lastre" title="Più distanza">+</button><div class="trk" id="exT" role="slider" tabindex="0" aria-label="Distanza tra le lastre nell'esploso" aria-valuemin="40" aria-valuemax="250" aria-valuenow="100"><div class="fil" id="exF"></div><div class="kn" id="exK"></div></div><button id="exM" aria-label="Riduci distanza tra le lastre" title="Meno distanza">−</button><svg class="ico" viewBox="0 0 18 18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 4h12M3 9h12M3 14h12"/><path d="M9 5.5v2M9 10.5v2" stroke-width="1.2"/></g></svg><span class="tip" id="exTip">100%</span></div></div><div class="zoom" id="zoomBar"><button id="zOut" aria-label="Riduci zoom">−</button><span id="zPct">100%</span><button id="zIn" aria-label="Aumenta zoom">+</button><button id="zFit" aria-label="Adatta" title="Adatta alla vista">⤢</button></div></div>
+<div class="exvw" id="exvw"><div class="exv tpw none" id="tpv" aria-label="Distanza tra gli strati del topper"><svg class="cap" viewBox="0 0 40 20" aria-hidden="true"><defs><path id="tpArc" d="M7.5 19.5 A12.5 12.5 0 0 1 32.5 19.5"/></defs><text><textPath href="#tpArc" startOffset="50%" text-anchor="middle">TOPPER</textPath></text></svg><button id="tpP" aria-label="Aumenta distanza tra gli strati del topper" title="Più distanza nel topper">+</button><div class="trk" id="tpT" role="slider" tabindex="0" aria-label="Distanza tra gli strati del topper" aria-valuemin="0" aria-valuemax="250" aria-valuenow="0"><div class="fil" id="tpF"></div><div class="kn" id="tpK"></div></div><button id="tpM" aria-label="Riduci distanza tra gli strati del topper" title="Meno distanza nel topper">−</button><span class="tip" id="tpTip">0%</span></div><div class="exv mlw none" id="mlv" aria-label="Sollevamento delle molle dal box"><svg class="cap" viewBox="0 0 40 20" aria-hidden="true"><defs><path id="mlArc" d="M7.5 19.5 A12.5 12.5 0 0 1 32.5 19.5"/></defs><text><textPath href="#mlArc" startOffset="50%" text-anchor="middle">MOLLE</textPath></text></svg><button id="mlP" aria-label="Solleva le molle" title="Solleva le molle">+</button><div class="trk" id="mlT" role="slider" tabindex="0" aria-label="Sollevamento delle molle dal box" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="fil" id="mlF"></div><div class="kn" id="mlK"></div></div><button id="mlM" aria-label="Abbassa le molle" title="Abbassa le molle">−</button><span class="tip" id="mlTip">0%</span></div><div class="exv lsw" id="exv" aria-label="Distanza tra le lastre"><svg class="cap" viewBox="0 0 40 20" aria-hidden="true"><defs><path id="lsArc" d="M7.5 19.5 A12.5 12.5 0 0 1 32.5 19.5"/></defs><text><textPath href="#lsArc" startOffset="50%" text-anchor="middle">LASTRA</textPath></text></svg><button id="exP" aria-label="Aumenta distanza tra le lastre" title="Più distanza">+</button><div class="trk" id="exT" role="slider" tabindex="0" aria-label="Distanza tra le lastre nell'esploso" aria-valuemin="40" aria-valuemax="250" aria-valuenow="100"><div class="fil" id="exF"></div><div class="kn" id="exK"></div></div><button id="exM" aria-label="Riduci distanza tra le lastre" title="Meno distanza">−</button><svg class="ico" viewBox="0 0 18 18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M3 4h12M3 9h12M3 14h12"/><path d="M9 5.5v2M9 10.5v2" stroke-width="1.2"/></g></svg><span class="tip" id="exTip">100%</span></div></div><div class="zoom" id="zoomBar"><button id="zOut" aria-label="Riduci zoom">−</button><span id="zPct">100%</span><button id="zIn" aria-label="Aumenta zoom">+</button><button id="zFit" aria-label="Adatta" title="Adatta alla vista">⤢</button></div></div>
  </div><div class="cols3">
   <div class="panel">
    <h2>Strati</h2>
@@ -526,7 +527,7 @@ const PRESETS=[
  {name:'Base PoliDuo',linea:'Innova',firm:'Medio',layers:[
   {m:'wf',h:18,d:40,c:'#d8d9db',lab:'WaterFoam H18 Firm / Soft',det:'due lastre indipendenti · sagomature sopra · scanalature sotto',split:{c:'#f3a75e'},grv:{top:{wave:1,sl:[[27.1,.5,1.4,.25],[30.3,.5,1.4,.25],[33.6,.5,1.4,.25],[36.9,.5,1.4,.25],[38.7,.5,1.4,.25],[44.0,.7,3,1.1],[56.1,.7,3,1.1],[66.6,.7,3,1.1],[75.2,.7,3,1.1],[85.3,.6,2.4,1.7],[91,.6,2.4,1.7],[96,.6,2.4,1.7],[100.9,.6,2.4,1.7],[106.2,.6,2.4,1.7],[110.9,.6,2.4,1.7],[114.5,.6,2.4,1.7],[119.4,.6,2.4,1.7],[124.4,.6,2.4,1.7],[129.6,.6,2.4,1.7],[134.9,.6,2.4,1.7],[140.4,.6,2.4,1.7],[146,.6,2.4,1.7],[151.8,.6,2.4,1.7],[157.7,.6,2.4,1.7],[162.9,.6,2.4,1.7],[168.5,.6,2.4,1.7],[174.9,.6,2.4,1.7],[181.5,.6,2.4,1.7]]}},hooks:[[6.0,'t'],[17.8,'t'],[29.6,'t'],[41.4,'t'],[53.2,'t'],[65.0,'t'],[76.8,'t'],[88.6,'t'],[100.4,'t'],[112.2,'t'],[124.0,'t'],[135.8,'t'],[147.6,'t'],[159.4,'t'],[171.2,'t'],[183.0,'t']],hookC:'#5c5e61',hookS:2.2}]},
  {name:'Coco 1600',linea:'Innova',firm:'Medio',W:160,L:190,layers:[
-  {m:'lat',h:3,d:65,c:'#f1ebdd',hp:3,hr:.38,lab:'Lattice Talalay naturale',det:'microfori · sotto rivestimento in 100% lino'},
+  {m:'lat',h:3,d:65,c:'#ede5d4',hp:3,hr:.38,lab:'Lattice Talalay naturale',det:'microfori · sotto rivestimento in 100% lino'},
   {m:'alt',h:2,d:60,c:'#3f2a1c',lab:'Crine di cavallo',fiber:'coir'},
   {m:'mol',h:14,d:90,c:'#f3f2ee',box:'#9c602f',fiber:'coir',zp:[[44,0]],zc:{0:'#f3f2ee'},lab:'Box 1600 molle insacchettate',det:'molle insacchettate in box di cocco D90'},
   {m:'alt',h:3,d:60,c:'#8e5a2d',lab:'Base cocco D60',fiber:'coir'}]},
@@ -788,7 +789,7 @@ const MOBILE0=window.innerWidth<700;
 if(MOBILE0){S=blank();hist=[];view='ex';yaw=45;elev=35;Z=1;PX=0;PY=0;EXS=1;try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}addEventListener('load',()=>scrollTo(0,0))}
 const svg=$('cut'),fig=$('fig');
 function draw(){try{window.molRefresh&&molRefresh()}catch(e){}const L0=S.layers,cw=AMF&&S.cov&&S.cov.on;if(cw)S.cov.on=false;if(S.cov&&!S.cov.on&&L0.some(l=>l.cv))S.layers=L0.filter(l=>!l.cv);try{return draw0()}finally{S.layers=L0;if(cw)S.cov.on=true}} function draw0(){
- if(!window.__BUILD&&!FITTRY){const e=document.getElementById('exv'),tw=document.getElementById('tpv'),off=(ANIM?ANIM.to:view)!=='ex';if(e)e.classList.toggle('off',off);if(tw){const md=(ANIM?ANIM.to:view);const hasT=S.layers.some(l=>l.tp);tw.classList.toggle('off',false);tw.classList.toggle('none',md==='ex'?!S.layers.some((l,i)=>l.tp&&S.layers[i+1]&&S.layers[i+1].tp===l.tp):!S.layers.some((l,i)=>l.tp&&S.layers[i+1]&&!S.layers[i+1].tp));if(window.__tpPos)window.__tpPos()}}
+ if(!window.__BUILD&&!FITTRY){{const mw=document.getElementById('mlv');if(mw){const hs=S.layers.some(l=>{const p2=M(l.m).p;return (p2==='coils'||p2==='mini')&&l.box});mw.classList.toggle('none',!hs);mw.classList.toggle('off',(ANIM?ANIM.to:view)!=='ex')}}const e=document.getElementById('exv'),tw=document.getElementById('tpv'),off=(ANIM?ANIM.to:view)!=='ex';if(e)e.classList.toggle('off',off);if(tw){const md=(ANIM?ANIM.to:view);const hasT=S.layers.some(l=>l.tp);tw.classList.toggle('off',false);tw.classList.toggle('none',md==='ex'?!S.layers.some((l,i)=>l.tp&&S.layers[i+1]&&S.layers[i+1].tp===l.tp):!S.layers.some((l,i)=>l.tp&&S.layers[i+1]&&!S.layers[i+1].tp));if(window.__tpPos)window.__tpPos()}}
  const elev=effElev();
  const W=window.__FWO||fig.clientWidth;if(!W)return;FW=W;
  // schermo stretto con pochi strati: modello a sinistra ed etichette a destra (come su desktop)
@@ -1058,6 +1059,7 @@ function draw(){try{window.molRefresh&&molRefresh()}catch(e){}const L0=S.layers,
   return s};
  const LS=o.length;
  const anchors=[],zs=[];{let zz=0;th.forEach((t,i)=>{zs[i]=zz;zz+=t+(i<th.length-1?gapAt(i):0)})}
+ if(view==='ex'&&(+MLS||0)>0){const si=S.layers.findIndex(l=>{const p2=M(l.m).p;return (p2==='coils'||p2==='mini')&&l.box});if(si>0){const d=th[si]*MLS;for(let k=0;k<si;k++)zs[k]-=d}}
  
  // ----- vista Anfiteatro: dall'angolo più vicino gli strati scendono a gradoni curvi; ogni strato mantiene le sue sagome -----
  let __AO=null;const AMON=AMF&&view==='as'&&!ANIM&&S.layers.length>1;
@@ -1095,14 +1097,16 @@ function draw(){try{window.molRefresh&&molRefresh()}catch(e){}const L0=S.layers,
   OVL=(!/^wave/.test(m.p)&&(l.fiber||l.marble))?ovlPat(l.fiber?(l.fiber==='wad'?'wad':l.fiber==='coir'?'coir':'fib'):'mrb'):null;
   if(m.p==='coils'||m.p==='mini'){
    const bx=l.box||'',eu=bx?8/Lc:0,ev=bx?8/Wc:0;
-   if(bx){o+=fbox(0,1,1-ev,1,z,t,bx);o+=fbox(0,eu,0,1-ev,z,t,bx)}
+   // box sempre chiuso; in esploso la rotellina MOLLE solleva solo le molle (e gli strati sopra)
+   const LIFT=bx&&view==='ex'?(+MLS||0):0,zS=z-t*LIFT;
+   if(bx){o+=fbox(0,1,1-ev,1,z,t,bx);o+=fbox(0,eu,0,1-ev,z,t,bx);if(LIFT)o+=poly([P(eu,ev,z+t),P(1-eu,ev,z+t),P(1-eu,1-ev,z+t),P(eu,1-ev,z+t)],shade(bx,.55))}
    else{o+=poly([P(0,0,z+t),P(1,0,z+t),P(1,1,z+t),P(0,1,z+t)],'#e9edf1')}
    const skin=false; // senza box perimetrale le molle restano sempre visibili, anche da assemblato
    const mini=m.p==='mini',ZP=Array.isArray(l.zp)&&l.zp.length?l.zp:null,ZI=ZP?ZP.flatMap(([n,k])=>Array(+n).fill(k)):null,nu=ZP?ZI.length:Math.round((Lc-2*eu*Lc)/((mini?5:7)*DQ)),nv=ZP?Math.max(4,Math.round(nu*(Wc-2*ev*Wc)/(Lc-2*eu*Lc))):Math.round((Wc-2*ev*Wc)/((mini?5:7)*DQ));
    const du=(1-2*eu)/nu,dv=(1-2*ev)/nv;
    const rr=(mini?2.1:3)*f*DQ,rx=rr,ry=rr*kk,bh=Math.max(1.5,t);
    const cells=[];
-   for(let a=0;a<nu;a++)for(let b=0;b<nv;b++){const u=eu+du*(a+.5),v=ev+dv*(b+.5);const q=P(u,v,z);cells.push([q[1],q[0],mu(u,v),a])}
+   for(let a=0;a<nu;a++)for(let b=0;b<nv;b++){const u=eu+du*(a+.5),v=ev+dv*(b+.5);const q=P(u,v,zS);cells.push([q[1],q[0],mu(u,v),a])}
    cells.sort((p,q)=>p[0]-q[0]);
    // disegno a righe: stesso aspetto, molti meno elementi (più veloce)
    {const ZC=l.zc||{},cOf=g=>ZC[g]||(g===1?'#9a9ea3':'#eceef0'),SP={},spc=col=>SP[col]||(SP[col]=[col,lite(col,.35),shade(col,.72),shade(col,.78),shade(col,.6),lite(col,.55)]);let st0=null,acc={};
@@ -1131,9 +1135,9 @@ function draw(){try{window.molRefresh&&molRefresh()}catch(e){}const L0=S.layers,
      if(spir){const n=Math.max(2,Math.round(bh/(rx*1.0)));for(let k=1;k<=n;k++){const y0=cy+bh*k/(n+1)+ry*.55;A[2]+=`M${(cx-rx*.95).toFixed(1)} ${y0.toFixed(1)}Q${cx.toFixed(1)} ${(y0-ry*.15).toFixed(1)} ${(cx+rx*.95).toFixed(1)} ${(y0-ry*1.25).toFixed(1)}`}}});flush()}
    if(skin){const sc2='#eef0f3';o+=poly([P(0,0,z),P(1,0,z),P(1,0,z+t),P(0,0,z+t)],shade(sc2,.9))+poly([P(1,0,z),P(1,1,z),P(1,1,z+t),P(1,0,z+t)],shade(sc2,.8))}
    // prima la parete destra (più lontana), poi quella frontale che la copre: spigolo pulito, senza sovrapposizioni
-   if(bx){o+=fbox(1-eu,1,ev,1-ev,z,t,bx);if(view==='ex'){if(!ZP){o+=fbox(0,.3,0,ev,z,t,bx);o+=fbox(.56,1,0,ev,z,t,bx)}else{o+=fbox(0,1,0,ev,z+t*.88,t*.12,bx)}}else o+=fbox(0,1,0,ev,z,t,bx)}
+   if(bx){o+=fbox(1-eu,1,ev,1-ev,z,t,bx);o+=fbox(0,1,0,ev,z,t,bx)}
    // fori di aerazione sul box (lato lungo)
-   if(bx&&l.bxh&&!(ZP&&view==='ex')){const n=+l.bxh,rh=Math.max(.9,.45*sc);let dh='';for(let k=0;k<n;k++){const a=(k+.5)/n,q=!odd?(vF(0)&&!(view==='ex'&&a>.3&&a<.56)?P(a,0,z+t*.25):null):(vR(1)?P(1,a,z+t*.25):null);if(!q)continue;dh+=`M${(q[0]-rh).toFixed(1)} ${q[1].toFixed(1)}a${rh.toFixed(1)} ${rh.toFixed(1)} 0 1 0 ${(2*rh).toFixed(1)} 0a${rh.toFixed(1)} ${rh.toFixed(1)} 0 1 0 -${(2*rh).toFixed(1)} 0z`}o+=`<path d="${dh}" fill="${shade(bx,.45)}"/>`}
+   if(bx&&l.bxh){const n=+l.bxh,rh=Math.max(.9,.45*sc);let dh='';for(let k=0;k<n;k++){const a=(k+.5)/n,q=!odd?(vF(0)?P(a,0,z+t*.25):null):(vR(1)?P(1,a,z+t*.25):null);if(!q)continue;dh+=`M${(q[0]-rh).toFixed(1)} ${q[1].toFixed(1)}a${rh.toFixed(1)} ${rh.toFixed(1)} 0 1 0 ${(2*rh).toFixed(1)} 0a${rh.toFixed(1)} ${rh.toFixed(1)} 0 1 0 -${(2*rh).toFixed(1)} 0z`}o+=`<path d="${dh}" fill="${shade(bx,.45)}"/>`}
   }else if(m.p==='bugne'){
    const pk=Math.min(t*.38,2.5*sc),k='g'+(gid++),base=shade(c,.7),hi=lite(c,.45);
    o+=`<defs><radialGradient id="${k}b" cx=".36" cy=".3" r=".75"><stop offset="0" stop-color="${lite(c,.5)}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${shade(c,.72)}"/></radialGradient><linearGradient id="${k}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${lite(c,.28)}"/><stop offset="1" stop-color="${shade(c,.9)}"/></linearGradient><linearGradient id="${k}r" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${shade(c,.86)}"/><stop offset="1" stop-color="${shade(c,.7)}"/></linearGradient></defs>`;
@@ -1846,6 +1850,23 @@ document.addEventListener('click',e=>{if(!e.target.closest('#tpDD'))tpOpen(false
  T.addEventListener('keydown',e=>{const k=e.key;if(k==='ArrowUp'||k==='ArrowRight'){set(cur()+.05);e.preventDefault()}else if(k==='ArrowDown'||k==='ArrowLeft'){set(cur()-.05);e.preventDefault()}else if(k==='Home'){set(MIN);e.preventDefault()}else if(k==='End'){set(MAX);e.preventDefault()}});
  let rep=0;const hold=d=>{set(cur()+d);rep=setTimeout(function r(){set(cur()+d);rep=setTimeout(r,70)},380)},stop=()=>clearTimeout(rep);
  [['tpP',.1],['tpM',-.1]].forEach(([id,d])=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();hold(d)});['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,stop));b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();set(cur()+d)}})});
+ BX.addEventListener('dblclick',e=>{e.stopPropagation();set(0)});
+ pos()}
+/* rotellina MOLLE: solleva solo le molle dal box chiuso (e di conseguenza gli strati sopra), solo nell'esploso */
+var MLS=0;try{MLS=Math.max(0,Math.min(1,+localStorage.getItem('sp-mb-mls')||0))}catch(e){}
+{const MIN=0,MAX=1,T=$('mlT'),F=$('mlF'),K=$('mlK'),TP=$('mlTip'),BX=$('mlv');let raf=0,sv=0;
+ const pos=()=>{const p=(MLS-MIN)/(MAX-MIN);F.style.height=(p*100).toFixed(1)+'%';K.style.top=((1-p)*100).toFixed(1)+'%';const pc=Math.round(MLS*100);TP.textContent='Molle '+pc+'%';T.setAttribute('aria-valuenow',pc);T.setAttribute('aria-valuetext',pc===0?'molle a livello del box':'molle sollevate del '+pc+'%')};
+ const set=v=>{v=Math.round(Math.max(MIN,Math.min(MAX,v))*20)/20;if(v===MLS)return;MLS=v;pos();clearTimeout(sv);sv=setTimeout(()=>{try{localStorage.setItem('sp-mb-mls',String(MLS))}catch(e){}},300);
+  if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(view==='ex'&&!ANIM)draw()})};
+ const fromY=y=>{const r=T.getBoundingClientRect();set(MIN+(1-(y-r.top)/r.height)*(MAX-MIN))};
+ T.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();T.setPointerCapture(e.pointerId);BX.classList.add('drag');fromY(e.clientY)});
+ T.addEventListener('pointermove',e=>{if(T.hasPointerCapture(e.pointerId))fromY(e.clientY)});
+ const up=()=>{BX.classList.remove('drag');if(view==='ex'&&!ANIM)draw()};T.addEventListener('pointerup',up);T.addEventListener('pointercancel',up);
+ BX.addEventListener('pointerdown',e=>e.stopPropagation());
+ BX.addEventListener('wheel',e=>{e.preventDefault();e.stopPropagation();set(MLS-Math.sign(e.deltaY)*.05)},{passive:false});
+ T.addEventListener('keydown',e=>{const k=e.key;if(k==='ArrowUp'||k==='ArrowRight'){set(MLS+.05);e.preventDefault()}else if(k==='ArrowDown'||k==='ArrowLeft'){set(MLS-.05);e.preventDefault()}else if(k==='Home'){set(MIN);e.preventDefault()}else if(k==='End'){set(MAX);e.preventDefault()}});
+ let rep=0;const hold=d=>{set(MLS+d);rep=setTimeout(function r(){set(MLS+d);rep=setTimeout(r,70)},380)},stop=()=>clearTimeout(rep);
+ [['mlP',.1],['mlM',-.1]].forEach(([id,d])=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();hold(d)});['pointerup','pointerleave','pointercancel'].forEach(t=>b.addEventListener(t,stop));b.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();set(MLS+d)}})});
  BX.addEventListener('dblclick',e=>{e.stopPropagation();set(0)});
  pos()}
 /* ---------- rotellina distanza lastre (come il volume del telefono) ---------- */
