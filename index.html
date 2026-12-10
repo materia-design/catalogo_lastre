@@ -2197,7 +2197,7 @@ $('ovX').onclick=()=>$('ovl').hidden=true;$('ovl').addEventListener('click',e=>{
 window.__setVx=u=>{S.vx=u||'';persist()}; /* link Vectary del modello (vista realistica) */
 $('vReal').onclick=()=>{
  const col=l=>l.c||l.box||((MAT.find(x=>x.id===l.m)||{}).c)||'#dddddd';
- const d={n:S.name||'Materasso',L:+S.L||190,W:+S.W||160,vx:S.vx||'',ly:S.layers.map(l=>({...l,c:col(l)}))};
+ const d={n:S.name||'Materasso',L:+S.L||190,W:+S.W||160,vx:S.vx||'',ml:(+MLS||0),ly:S.layers.map(l=>({...l,c:col(l)}))};
  window.open('layra-3d.html#'+encodeURIComponent(JSON.stringify(d)),'layra3d','width=1200,height=800');
 };
 

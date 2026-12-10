@@ -40,7 +40,7 @@ html,body{margin:0;height:100%;background:#eef0f2;font-family:Montserrat,Poppins
 <body>
 <div id="bar">
   <div class="seg"><button id="bEsp" class="on">Esploso</button><button id="bAss">Assemblato</button></div>
-  <button id="bVX">Vectary</button><button id="bHD" class="hd">Render HD</button><button id="bDL" class="hd" hidden>Scarica PNG</button>
+  <button id="bVX">Vectary</button><label id="mlW" style="display:none;align-items:center;gap:6px;background:#fff;border:1px solid #e1e5ea;border-radius:999px;padding:0 12px;min-height:30px;font-size:13px;color:#1f9e74;font-weight:600">Molle <input type="range" id="mlR" min="0" max="100" value="0" style="width:110px;accent-color:#1f9e74"></label><button id="bHD" class="hd">Render HD</button><button id="bDL" class="hd" hidden>Scarica PNG</button>
 </div>
 <div id="ui"><b id="tit">Layra</b><span id="sub"></span></div>
 <div id="vx"><iframe id="vxF" allow="xr-spatial-tracking; fullscreen" allowfullscreen></iframe></div>
@@ -156,7 +156,7 @@ function poreNormalMap(size=1024){
   g.putImageData(out,0,0);
   const t=new THREE.CanvasTexture(c);
   t.wrapS=t.wrapT=THREE.RepeatWrapping;
-  t.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  t.anisotropy=renderer.capabilities.getMaxAnisotropy();t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;
   return t;
 }
 let roughMap; const pores=poreNormalMap();
@@ -183,6 +183,52 @@ function foamMat(color,k=0.8,m){
     clearcoat:f.cc, clearcoatRoughness:0.5,
     specularIntensity:0.35   // la schiuma non "luccica": riflesso speculare ridotto
   });
+}
+
+// --- fibra di cocco / crine: groviglio di fili ricci (colore) + rilievo (normal map), una sola texture per tutti
+let COIR=null;
+function coirTex(){
+  if(COIR) return COIR;
+  const S=512,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');
+  let rs=91;const r=()=>(rs=(rs*16807)%2147483647)/2147483647;
+  g.fillStyle='#d9d9d9';g.fillRect(0,0,S,S);g.lineCap='round';
+  const h=document.createElement('canvas');h.width=h.height=S;const hg=h.getContext('2d');hg.fillStyle='#808080';hg.fillRect(0,0,S,S);hg.lineCap='round';
+  const curl=(x,y,a,Ln)=>{const p=[[x,y]];for(let j=0;j<9;j++){a+=(r()-.5)*1.7;x+=Math.cos(a)*Ln/9;y+=Math.sin(a)*Ln/9;p.push([x,y])}return p};
+  const st=(G,p,col,w)=>{for(const ox of[-S,0,S])for(const oy of[-S,0,S]){G.beginPath();p.forEach(([x,y],j)=>j?G.lineTo(x+ox,y+oy):G.moveTo(x+ox,y+oy));G.strokeStyle=col;G.lineWidth=w;G.stroke()}};
+  for(let i=0;i<2600;i++){const p=curl(r()*S,r()*S,r()*6.28,14+r()*40),w=1+r()*2.2,lt=r();
+    st(g,p,`rgba(0,0,0,.55)`,w+1.6);st(g,p,lt<.5?`rgba(255,240,215,${.55+r()*.4})`:`rgba(25,14,6,${.55+r()*.4})`,w);st(hg,p,`rgba(255,255,255,${.5+r()*.5})`,w)}
+  for(let i=0;i<3000;i++){const x=r()*S,y=r()*S;g.fillStyle=`rgba(10,6,3,${.3+r()*.4})`;g.fillRect(x,y,1.5+r()*2,1.5+r()*2);hg.fillStyle='rgba(0,0,0,.6)';hg.fillRect(x,y,2,2)}
+  const map=new THREE.CanvasTexture(c);map.wrapS=map.wrapT=THREE.RepeatWrapping;map.colorSpace=THREE.SRGBColorSpace;map.repeat.set(.55,.55);
+  const d=hg.getImageData(0,0,S,S).data,out=hg.createImageData(S,S),H=(x,y)=>d[((((y+S)%S)*S)+((x+S)%S))*4]/255,k=6;
+  for(let y=0;y<S;y++)for(let x=0;x<S;x++){const dx=(H(x+1,y)-H(x-1,y))*k,dy=(H(x,y+1)-H(x,y-1))*k,l=Math.hypot(dx,dy,1),i=(y*S+x)*4;out.data[i]=(-dx/l*.5+.5)*255;out.data[i+1]=(-dy/l*.5+.5)*255;out.data[i+2]=(1/l*.5+.5)*255;out.data[i+3]=255}
+  hg.putImageData(out,0,0);const nrm=new THREE.CanvasTexture(h);nrm.wrapS=nrm.wrapT=THREE.RepeatWrapping;nrm.repeat.set(.55,.55);
+  return COIR={map,nrm};
+}
+function coirMat(color){const T=coirTex();return new THREE.MeshPhysicalMaterial({color:new THREE.Color(color).multiplyScalar(1.05),map:T.map,normalMap:T.nrm,normalScale:new THREE.Vector2(1.6,1.6),roughness:0.95,metalness:0,sheen:0.3,sheenRoughness:0.8,sheenColor:new THREE.Color(color).lerp(new THREE.Color(0xffffff),0.3),specularIntensity:0.2})}
+// microfori del lattice: un foro per cella, passo e raggio in cm (come in Layra)
+function pinholeMat(color,hp,hr){
+  const S=128,c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,S,S);
+  const rr=Math.min(S*.42,Math.max(3,S*hr*1.5/hp));const gr=g.createRadialGradient(S/2,S/2,0,S/2,S/2,rr);gr.addColorStop(0,'#fff');gr.addColorStop(.75,'#fff');gr.addColorStop(1,'#000');g.fillStyle=gr;g.beginPath();g.arc(S/2,S/2,rr,0,Math.PI*2);g.fill();
+  const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(L*100/hp,W*100/hp);t.anisotropy=renderer.capabilities.getMaxAnisotropy();t.generateMipmaps=false;t.minFilter=THREE.LinearFilter;
+  return new THREE.MeshStandardMaterial({color:new THREE.Color(color).multiplyScalar(0.3),alphaMap:t,transparent:true,depthWrite:false,roughness:1,polygonOffset:true,polygonOffsetFactor:-2});
+}
+// molle insacchettate (anche in box): sacchetti di tessuto cilindrici, uno per molla, dentro la cornice del box
+function springBlock(l,z0,h){
+  const G=new THREE.Group(),bw=l.box?0.08:0,iL=L-2*bw,iW=W-2*bw;
+  const ZP=Array.isArray(l.zp)&&l.zp.length?l.zp:null,ZI=ZP?ZP.flatMap(([n,k])=>Array(+n).fill(k)):null;
+  const nu=ZP?ZI.length:Math.max(4,Math.round(iL/(l.m==='mini'?0.05:0.07))),nv=Math.max(4,Math.round(nu*iW/iL)),pu=iL/nu,pv=iW/nv,rad=Math.min(pu,pv)*0.47;
+  const cg=new THREE.CylinderGeometry(rad,rad,h*0.985,18,4);
+  // tessuto del sacchetto: leggermente ondulato
+  {const p=cg.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),x=p.getX(i),zz=p.getZ(i),k=1+0.05*Math.cos(y/h*Math.PI*8);p.setX(i,x*k);p.setZ(i,zz*k)}cg.computeVertexNormals()}
+  const fab=new THREE.MeshPhysicalMaterial({color:0xffffff,map:cellMap,roughness:0.9,sheen:0.6,sheenRoughness:0.7,sheenColor:new THREE.Color(0xffffff),specularIntensity:0.25});
+  const im=new THREE.InstancedMesh(cg,fab,nu*nv),M4=new THREE.Matrix4(),ZC=l.zc||{},col=new THREE.Color();let k=0;
+  for(let a=0;a<nu;a++)for(let b=0;b<nv;b++){M4.makeTranslation(-iL/2+(a+.5)*pu,z0+h/2,-iW/2+(b+.5)*pv);im.setMatrixAt(k,M4);const zc=ZI?(ZC[ZI[a]]||(ZI[a]===1?'#9a9ea3':l.c||'#f2f2f0')):(l.c||'#f2f2f0');im.setColorAt(k,col.set(zc));k++}
+  im.castShadow=im.receiveShadow=true;G.add(im);G.userData.im=im;G.userData.h=h;
+  if(l.box){const bm=l.fiber?coirMat(l.box):foamMat(l.box,0.8,'pu'),wall=(sx,sz,x,zz)=>{const g=new THREE.BoxGeometry(sx,h,sz);g.translate(x,z0+h/2,zz);boxUV(g);const m=new THREE.Mesh(g,bm);m.castShadow=m.receiveShadow=true;G.add(m)};
+    wall(L,bw,0,-W/2+bw/2);wall(L,bw,0,W/2-bw/2);wall(bw,W-2*bw,-L/2+bw/2,0);wall(bw,W-2*bw,L/2-bw/2,0)}
+  // fondo del box, appena sotto le molle
+  {const g=new THREE.BoxGeometry(iL,0.004,iW);g.translate(0,z0+0.002,0);G.add(new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:l.box||'#d9dde2',roughness:1})))}
+  return G;
 }
 
 // --- profili: curva inferiore e superiore in funzione della lunghezza, poi estrusione sulla larghezza
@@ -250,22 +296,27 @@ ly.forEach(l=>{
       if(db.length)bot=i=>{const x=xs[i];let v=B0(i);for(const q of db)if(x>=q.x0&&x<=q.x1)v=Math.max(v,B0(i)+q.d);return v}}}
   if(l.sideHoles){const n=l.cn||24;for(let k=0;k<n;k+=2) holes.push(new THREE.Path().absarc(-L/2+(k+0.75)*L/n,z0+h*0.42,0.008,0,Math.PI*2,true))}
   const smooth=/gel|mem|cost|lat/.test(l.m||'');
+  if(l.m==='mol'||l.m==='mini'){parts.push([springBlock(l,z0,h)]);detail++;z=z1;return}
   const g=l.egg?(detail++,eggSlab(z0,h,l.egg)):layer(bot,top,holes);
-  parts.push([g,l.c||l.box||'#dddddd',smooth?0.6:0.8,l.m]);
+  let post=null;
+  if(l.m==='lat'&&(l.hp||l.hr)){const hp=+(l.hp||15),hr=+(l.hr||2.2);post=m=>{const pg=new THREE.PlaneGeometry(L,W);pg.rotateX(-Math.PI/2);pg.translate(0,z1+0.0006,0);m.add(new THREE.Mesh(pg,pinholeMat(l.c||'#f1e9d2',hp,hr)))};detail++}
+  parts.push([g,l.c||l.box||'#dddddd',smooth?0.6:0.8,l.m,post,!!l.fiber]);
   z=z1;
 });
 if(!parts.length) parts.push([new THREE.BoxGeometry(L,0.2,W).translate(0,0.1,0),'#dddddd']);
 // controllo onesto: gli strati con sagomature che la vista 3D non sa ancora riprodurre vengono indicati
-const TODO={box:'box perimetrale',zone:'zone',zp:'molle a zone',d7:'onde a dente',cr:'creste',arch:'archi',cells:'celle',scal:'bordo a onde',strips:'fasce',slots:'asole',hooks:'uncini',grid:'griglia',ond:'fondo a ondine',ovals:'fori ovali',bcut:'tagli sotto',teeth:'dentini',tcut:'tagli',segs:'segmenti',marble:'marmorizzato',fiber:'fibra',vents:'aerazioni',tl:'inserti',split:'doppia densità',hookTop:'uncini',wa:'onda',gr:'cubetti/moduli',rw:'sponde',gp:'granuli'};
-const MTODO={mz:'moduli a zone',gran:'agglomerato',rail:'base a vasca',mol:'molle',top:'trapunta',mini:'minimolle',air:'canali aria',bug:'bugnato',tiles:'inserti',alt:'lattice/cocco',wf:'doppia lastra'};
+const TODO={zone:'zone',d7:'onde a dente',cr:'creste',arch:'archi',cells:'celle',scal:'bordo a onde',strips:'fasce',slots:'asole',hooks:'uncini',grid:'griglia',ond:'fondo a ondine',ovals:'fori ovali',bcut:'tagli sotto',teeth:'dentini',tcut:'tagli',segs:'segmenti',marble:'marmorizzato',vents:'aerazioni',tl:'inserti',split:'doppia densità',hookTop:'uncini',wa:'onda',gr:'cubetti/moduli',rw:'sponde',gp:'granuli'};
+const MTODO={mz:'moduli a zone',gran:'agglomerato',rail:'base a vasca',top:'trapunta',air:'canali aria',bug:'bugnato',tiles:'inserti',wf:'doppia lastra'};
 const miss=[];(D.ly||[]).forEach(l=>{const w=[];if(MTODO[l.m])w.push(MTODO[l.m]);for(const k in TODO)if(l[k]&&!(k==='wa'&&(l.pt||l.pb)))w.push(TODO[k]);if(w.length)miss.push((l.lab||l.m)+': '+[...new Set(w)].join(', '))});
 document.getElementById('sub').innerHTML=miss.length?'<span style="color:#b5541c">Vista 3D semplificata: non ancora riprodotti</span><br>'+miss.map(t=>t.replace(/[<>&]/g,'')).join('<br>'):(detail?'Sagomature, curve e fori letti dai dati di Layra':'Spessori e colori reali · lastre piane');
-const mats=[], meshes=[];
-for(const [g,c,k,mt] of parts){
-  const m=new THREE.Mesh(g,foamMat(c,k,mt)); m.castShadow=m.receiveShadow=true;
+const mats=[], meshes=[];let SPR=null;
+for(const [g,c,k,mt,post,fib] of parts){
+  if(g&&g.isObject3D){if(g.userData.im&&!SPR)SPR={i:meshes.length,im:g.userData.im,h:g.userData.h};meshes.push(g);scene.add(g);continue}
+  const m=new THREE.Mesh(g,fib?coirMat(c):foamMat(c,k,mt)); m.castShadow=m.receiveShadow=true;
+  if(post)post(m);
   mats.push(m.material); meshes.push(m); scene.add(m);
 }
-const tot=meshes.reduce((a,m)=>{m.geometry.computeBoundingBox();return Math.max(a,m.geometry.boundingBox.max.y)},0);
+const tot=meshes.reduce((a,m)=>Math.max(a,new THREE.Box3().setFromObject(m).max.y),0);
 const GAP=Math.max(0.06,tot*0.35);
 controls.target.set(0,(tot+GAP*(meshes.length-1))/2,0);
 
@@ -286,7 +337,10 @@ const bAss=document.getElementById('bAss'), bEsp=document.getElementById('bEsp')
 let explode=1, explodeT=1;
 const setEx=v=>{explodeT=v; bEsp.classList.toggle('on',v===1); bAss.classList.toggle('on',v===0); stopHD();};
 bEsp.onclick=()=>setEx(1); bAss.onclick=()=>setEx(0);
-const place=()=>meshes.forEach((m,i)=>m.position.y=i*GAP*explode);
+// rotellina Molle (come in Layra): solleva solo le molle dal box e, con loro, gli strati sopra
+let LV=Math.max(0,Math.min(1,+D.ml||0));
+if(SPR){const w=document.getElementById('mlW'),r=document.getElementById('mlR');w.style.display="inline-flex";r.value=Math.round(LV*100);r.oninput=()=>{LV=r.value/100;stopHD()}}
+const place=()=>{const lift=SPR?SPR.h*LV*explode:0;meshes.forEach((m,i)=>m.position.y=i*GAP*explode+(SPR&&i>SPR.i?lift:0));if(SPR)SPR.im.position.y=lift};
 
 // --- Render HD: path tracing nel browser (three-gpu-pathtracer, gratuito e open source)
 const bHD=document.getElementById('bHD'), bDL=document.getElementById('bDL');
