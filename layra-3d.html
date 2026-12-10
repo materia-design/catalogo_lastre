@@ -83,7 +83,9 @@ document.getElementById('tit').textContent=D.n;
 
 // --- renderer e scena
 const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true,alpha:true});
-renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+// dispositivi deboli (telefono/tablet o PC con pochi core): risoluzione e ombre più leggere
+const LOW=matchMedia('(pointer:coarse)').matches||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4;
+renderer.setPixelRatio(Math.min(devicePixelRatio,LOW?1.25:2));
 renderer.setSize(innerWidth,innerHeight);
 renderer.toneMapping=THREE.NeutralToneMapping;   // colori fedeli, bianchi puliti
 renderer.shadowMap.enabled=true;
@@ -106,7 +108,7 @@ controls.maxPolarAngle=Math.PI*0.49;
 const sun=new THREE.DirectionalLight(0xffffff,1.2);   // luce principale (softbox)
 sun.position.set(1.8,3,1.2);
 sun.castShadow=true;
-sun.shadow.mapSize.set(2048,2048);
+sun.shadow.mapSize.set(LOW?1024:2048,LOW?1024:2048);
 Object.assign(sun.shadow.camera,{left:-1.7,right:1.7,top:1.7,bottom:-1.7});
 sun.shadow.radius=9;
 sun.shadow.bias=-0.0004;
@@ -445,6 +447,9 @@ addEventListener('resize',()=>{
   if(composer) composer.setSize(innerWidth,innerHeight);
 });
 
+let DIRTY=true;const dirty=()=>{DIRTY=true};
+['pointerdown','pointerup','wheel','keydown','input','change','click','resize'].forEach(ev=>addEventListener(ev,dirty,{passive:true,capture:true}));
+addEventListener('pointermove',e=>{if(e.buttons)DIRTY=true},{passive:true,capture:true});controls.addEventListener('change',dirty);
 renderer.setAnimationLoop(()=>{
   if(HD){
     if(HD.pt.samples<MAXS){
@@ -454,8 +459,11 @@ renderer.setAnimationLoop(()=>{
     }
     return;
   }
-  explode+=(explodeT-explode)*0.12; place();
-  controls.update();
+  // si ridisegna solo quando qualcosa cambia (prima: 60 volte al secondo anche da fermo)
+  const was=explode;explode+=(explodeT-explode)*0.12;if(Math.abs(explodeT-explode)<1e-4)explode=explodeT;
+  const moved=controls.update();
+  if(!(DIRTY||moved||explode!==was))return;
+  DIRTY=false;place();
   composer?composer.render():renderer.render(scene,camera);
 });
 </script>
