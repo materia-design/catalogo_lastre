@@ -285,6 +285,45 @@ function eggSlab(z0,h,e){
   }
   g.computeVertexNormals(); g.translate(0,z0+h/2,0); boxUV(g); return g;
 }
+// cubetti arrotondati uniti in una sola geometria; UV dalla posizione sulla lastra (la venatura continua da un cubetto all'altro)
+function roundedCubes(nu,nv,sx,sy,sz,r,pos){
+  const seg=6,base=new THREE.BoxGeometry(sx,sy,sz,seg,seg,seg),bp=base.attributes.position,bi=base.index.array,nV=bp.count;
+  const hx=sx/2-r,hy=sy/2-r,hz=sz/2-r,P0=new Float32Array(nV*3),N0=new Float32Array(nV*3),cl=(v,m)=>Math.max(-m,Math.min(m,v));
+  for(let i=0;i<nV;i++){const x=bp.getX(i),y=bp.getY(i),z=bp.getZ(i),cx=cl(x,hx),cy=cl(y,hy),cz=cl(z,hz);let dx=x-cx,dy=y-cy,dz=z-cz,d=Math.hypot(dx,dy,dz)||1;dx/=d;dy/=d;dz/=d;
+    P0[i*3]=cx+dx*r;P0[i*3+1]=cy+dy*r;P0[i*3+2]=cz+dz*r;N0[i*3]=dx;N0[i*3+1]=dy;N0[i*3+2]=dz}
+  const n=nu*nv,P=new Float32Array(n*nV*3),Nn=new Float32Array(n*nV*3),U=new Float32Array(n*nV*2),I=new Uint32Array(n*bi.length);let k=0;
+  for(let a=0;a<nu;a++)for(let b=0;b<nv;b++){const [ox,oy,oz]=pos(a,b),o=k*nV;
+    for(let i=0;i<nV;i++){const x=P0[i*3]+ox,y=P0[i*3+1]+oy,z=P0[i*3+2]+oz;P[(o+i)*3]=x;P[(o+i)*3+1]=y;P[(o+i)*3+2]=z;Nn[(o+i)*3]=N0[i*3];Nn[(o+i)*3+1]=N0[i*3+1];Nn[(o+i)*3+2]=N0[i*3+2];
+      const top=N0[i*3+1]>0.35,ux=top?x:ox,uz=top?z:oz;U[(o+i)*2]=(ux+L/2)/L;U[(o+i)*2+1]=(uz+W/2)/W}
+    for(let j=0;j<bi.length;j++)I[k*bi.length+j]=bi[j]+o;k++}
+  base.dispose();const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(P,3));g.setAttribute('normal',new THREE.BufferAttribute(Nn,3));g.setAttribute('uv',new THREE.BufferAttribute(U,2));g.setIndex(new THREE.BufferAttribute(I,1));return g}
+// trama marmorizzata viola/bianca (memory Ceramic): rumore frattale, venature sottili a flusso diagonale e nuvole bianche ampie
+let CERAMIC=null;
+function ceramicTex(col){
+  if(CERAMIC&&CERAMIC.col===col)return CERAMIC.t;
+  const S=LOW?1024:2048,cv=document.createElement('canvas');cv.width=S;cv.height=Math.round(S*W/L);const H=cv.height,g=cv.getContext('2d'),im=g.createImageData(S,H),d=im.data;
+  let rs=1234567;const rnd=()=>(rs=(rs*16807)%2147483647)/2147483647;
+  const G=256,tab=new Float32Array(G*G);for(let i=0;i<G*G;i++)tab[i]=rnd();
+  const vn=(x,y)=>{const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf),A=(xi&255)+((yi&255)<<8),B=((xi+1)&255)+((yi&255)<<8),C=(xi&255)+(((yi+1)&255)<<8),D=((xi+1)&255)+(((yi+1)&255)<<8);return (tab[A]*(1-u)+tab[B]*u)*(1-v)+(tab[C]*(1-u)+tab[D]*u)*v};
+  const fbm=(x,y,o)=>{let s=0,a=.5,f=1;for(let i=0;i<o;i++){s+=a*vn(x*f,y*f);f*=2.03;a*=.5}return s/(1-Math.pow(.5,o))};
+  const P=new THREE.Color(col).offsetHSL(0,0.16,-0.24),Wt=new THREE.Color('#f3f0f8'),Lw=new THREE.Color('#b9a9e2');
+  const pr=[P.r,P.g,P.b].map(v=>Math.pow(v,1/2.2)),wr=[Wt.r,Wt.g,Wt.b].map(v=>Math.pow(v,1/2.2)),lr=[Lw.r,Lw.g,Lw.b].map(v=>Math.pow(v,1/2.2));
+  const sc=L*100/S,ca=Math.cos(0.62),sa=Math.sin(0.62),sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+  for(let y=0;y<H;y++)for(let x=0;x<S;x++){const X=x*sc,Y=y*sc,wx=fbm(X/20+5,Y/20+9,3)*14,wy=fbm(X/20+31,Y/20+2,3)*14,Xw=X+wx,Yw=Y+wy;
+    const u=Xw*ca+Yw*sa,v=-Xw*sa+Yw*ca;
+    const cloud=sm(0.47,0.66,fbm(X/34+11,Y/34+7,4));                                   // zone bianche ampie
+    const st=sm(0.5,0.78,fbm(u/16,v/2.6,5));                                          // venature morbide e allungate in diagonale
+    const st2=sm(0.56,0.82,fbm(u/7+40,v/1.3+13,4));                                    // filamenti sottili
+    const pst=sm(0.55,0.8,fbm(u/12+70,v/2.2+3,4));                                     // striature viola dentro il bianco
+    let w=(1-cloud)*Math.max(st*0.85,st2*0.6)+cloud*(0.84-0.75*pst);
+    w=Math.min(1,Math.max(0,w+(fbm(X*1.4,Y*1.4,2)-0.5)*0.1));
+    const lil=Math.min(1,w*1.7),wh=sm(0.35,0.95,w),i=(y*S+x)*4;
+    for(let c2=0;c2<3;c2++){const a=pr[c2]*(1-lil)+lr[c2]*lil,b=a*(1-wh)+wr[c2]*wh;d[i+c2]=Math.round(Math.max(0,Math.min(1,b))*255)}d[i+3]=255}
+  g.putImageData(im,0,0);const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=renderer.capabilities.getMaxAnisotropy();
+  CERAMIC={col,t};return t}
+function ceramicMat(col){   // memory vellutato: opaco, con riflesso morbido sui bordi arrotondati
+  const pn=pores.clone();pn.repeat.set(L/0.05,W/0.05);pn.needsUpdate=true;
+  return new THREE.MeshPhysicalMaterial({color:0xffffff,map:ceramicTex(col),roughness:1,metalness:0,normalMap:pn,normalScale:new THREE.Vector2(0.18,0.18),sheen:0.3,sheenRoughness:0.7,sheenColor:new THREE.Color('#a996dc'),specularIntensity:0.08})}
 // ogni strato: curva inferiore e superiore ricavate dai parametri della lastra; quelli non riconosciuti restano piani
 const ly=[...(D.ly||[])].reverse();              // dal basso verso l'alto
 let z=0, detail=0; const parts=[];
@@ -332,15 +371,13 @@ ly.forEach(l=>{
     l.hooks.forEach(e=>{const cm=Array.isArray(e)?e[0]:e,ty=Array.isArray(e)?e[1]:'k',pts=shp(ty),hw=Math.max(...pts.filter(q=>q[1]<1e-6).map(q=>Math.abs(q[0])),0.0005);
       (l.hookTop?NOTCH.t:NOTCH.b).push({x:-L/2+(+cm)/190*L,hw,pts})});detail++}
   const smooth=/gel|mem|cost|lat/.test(l.m||'');
-  // topper a cubetti (Nuvola Ceramic): base piena + cubetti 8 cm con sfumature marmoree bianche, stesso disegno di Layra
-  if(l.m==='top'){const c=l.c||'#7f6fcf',bt=Math.max(0.02,h*0.25),ct=h-bt,G=new THREE.Group(),C=new THREE.Color(c);
-    const bg=new THREE.BoxGeometry(L,bt,W);bg.translate(0,z0+bt/2,0);boxUV(bg);const bm=new THREE.Mesh(bg,foamMat('#'+C.clone().multiplyScalar(0.7).getHexString(),0.6,'mem'));bm.castShadow=bm.receiveShadow=true;G.add(bm);
+  // topper a cubetti Nuvola Ceramic: cubetti 8 cm con spigoli arrotondati, memory vellutato viola con venature e nuvole bianche
+  // (trama marmorizzata continua su tutta la lastra, come il blocco da cui sono tagliati i cubetti)
+  if(l.m==='top'){const c=l.c||'#7f6fcf',bt=h*0.25,ct=h-bt,G=new THREE.Group();
+    const bg=new THREE.BoxGeometry(L,bt,W);bg.translate(0,z0+bt/2,0);boxUV(bg);const bm=new THREE.Mesh(bg,foamMat('#'+new THREE.Color(c).multiplyScalar(0.55).getHexString(),0.5,'mem'));bm.castShadow=bm.receiveShadow=true;G.add(bm);
     const Lc=L*100,Wc=W*100,nu=Math.max(1,Math.round(Lc/8)),nv=Math.max(1,Math.round(Wc/8)),pu=L/nu,pv=W/nv,gp=0.12;
-    const cg=new THREE.BoxGeometry(pu*(1-gp),ct,pv*(1-gp));boxUV(cg,0.05);const mt=foamMat('#ffffff',0.6,'mem');mt.sheenColor=new THREE.Color(c);
-    const im=new THREE.InstancedMesh(cg,mt,nu*nv),M4=new THREE.Matrix4(),W1=new THREE.Color(0xffffff),cols=[C,C.clone().lerp(W1,0.55),C.clone().lerp(W1,0.85)];let k=0;
-    for(let a=0;a<nu;a++)for(let b=0;b<nv;b++){const A2=Math.floor((a+.5)/nu*Lc/8),B2=Math.floor((b+.5)/nv*Wc/8),n=Math.sin(A2*.55+B2*.3)*Math.cos(B2*.62-A2*.18)+Math.sin(A2*1.7+B2*2.3)*.35,ci=n>.45?2:n>.05?1:0;
-      M4.makeTranslation(-L/2+(a+.5)*pu,z0+bt+ct/2,-W/2+(b+.5)*pv);im.setMatrixAt(k,M4);im.setColorAt(k,cols[ci]);k++}
-    im.castShadow=im.receiveShadow=true;G.add(im);parts.push([G]);detail++;z=z1;return}
+    const geo=roundedCubes(nu,nv,pu*(1-gp),ct,pv*(1-gp),Math.min(ct*0.16,0.0035),(a,b)=>[-L/2+(a+.5)*pu,z0+bt+ct/2,-W/2+(b+.5)*pv]);
+    const im=new THREE.Mesh(geo,ceramicMat(c));im.castShadow=im.receiveShadow=true;G.add(im);parts.push([G]);detail++;z=z1;return}
   if(l.m==='mol'||l.m==='mini'){parts.push([springBlock(l,z0,h)]);detail++;z=z1;return}
   if(l.split&&!(Array.isArray(l.strips)&&l.strips.length)){const at=+(l.split.at??.5);l={...l,strips:[[0,at,l.c||'#dddddd'],[at,1,l.split.c||'#dddddd']]}}
   if(!l.egg&&((Array.isArray(l.strips)&&l.strips.length)||(Array.isArray(l.segs)&&l.segs.length)||(l.ins&&Array.isArray(l.ins.at)))){
