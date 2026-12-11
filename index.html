@@ -300,7 +300,7 @@ textarea{min-height:44px;resize:vertical}
   </div>
   <div class="ang"><button id="aL" aria-label="Ruota a sinistra di 45 gradi"><svg class="ri" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4 3.8v4.4h4.4"/></svg></button><label for="aY">Rotazione</label><input id="aY" type="range" min="0" max="359" value="45"><button id="aRr" aria-label="Ruota a destra di 45 gradi"><svg class="ri" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M20 3.8v4.4h-4.4"/></svg></button><label for="aE">Inclinazione</label><input id="aE" type="range" min="6" max="85" value="35"><button id="aR" title="Ripristina vista" aria-label="Ripristina vista"><span class="lg">Ripristina vista</span><span class="sm"><svg class="ri" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12a7 7 0 1 0 2.05-4.95"/><path d="M5 4.5v3.6h3.6"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg></span></button></div>
   <div class="btns">
-   <div class="seg" role="group" aria-label="Vista"><button id="vEx" aria-pressed="true">Esploso</button><button id="vAs" aria-pressed="false">Assemblato</button><button id="vAm" aria-pressed="false">Scomposto</button></div><button id="vReal" title="Apre la vista 3D realistica e il Render HD in una finestra a parte">✦ Vista realistica</button>
+   <div class="seg" role="group" aria-label="Vista"><button id="vEx" aria-pressed="true">Esploso</button><button id="vAs" aria-pressed="false">Assemblato</button><button id="vAm" aria-pressed="false">Scomposto</button></div><button id="vReal" title="Apre la vista 3D realistica e il Render HD in una finestra a parte">✦ Vista realistica</button><button id="vCat" title="Lastra assemblata nella posizione delle foto del catalogo">Vista catalogo</button><button id="vTop" aria-pressed="false" hidden title="Mostra solo il topper, senza la lastra">Solo topper</button><button id="vCatDl" hidden title="Scarica la foto per il catalogo (sfondo chiaro, senza indicazioni)">⤓ Foto catalogo</button>
    <button id="undo">Annulla</button><button id="new">Nuovo</button>
   </div>
  </div>
@@ -587,7 +587,7 @@ function frameH(){const k=JSON.stringify([S,Math.round(elev),FW,EXS,MAT.map(m=>[
  const sv=view,sa=ANIM;let h=0;ANIM=null;try{for(const v of ['ex','as']){view=v;window.__BUILD=(window.__BUILD||0)+1;try{draw()}finally{window.__BUILD=Math.max(0,(window.__BUILD||0)-1)}h=Math.max(h,window.__BH||0)}}finally{view=sv;ANIM=sa}
  FHK=k;FHV=h;return h}
 const DIP=10;const effElev=()=>Math.max(6,elev-DIP*(view==='ex'?(ANIM?ANIM.k:1):0));
-let S=blank(),hist=[],view='ex',yaw=45,elev=35,Z=1,PX=0,PY=0,lastO='';
+let S=blank(),hist=[],view='ex',yaw=45,elev=35,Z=1,PX=0,PY=0,lastO='',ONLYTP=false;
 function clampPan(){const W=FW||fig.clientWidth,H=FH||fig.clientHeight,mx=W*(Z-1)/2+W*.25,my=H*(Z-1)/2+H*.25;PX=Math.max(-mx,Math.min(mx,PX));PY=Math.max(-my,Math.min(my,PY))}
 let FAST=false,fastT=0,FW=0,FH=0;const RES=(window.devicePixelRatio||1)>=1.5?.5:.65;
 function live(){window.INTER=performance.now();if(ANIM)finishAnim();else if($('anc').style.display==='block'){cancelAnimationFrame(ANIMR);animOff();$('anc').style.opacity=1}FAST=true;svg.classList.add('fast');clearTimeout(zIdle);svg.style.willChange='transform';if(!live.r)live.r=requestAnimationFrame(()=>{live.r=0;if(!showSprite())draw()});clearTimeout(fastT);fastT=setTimeout(()=>{FAST=false;svg.classList.remove('fast');if(live.r){cancelAnimationFrame(live.r);live.r=0}hideSprite();draw();svg.style.willChange='auto';SPR.kick()},160)}
@@ -796,7 +796,7 @@ const wrap=(t,max)=>{const w=String(t).split(' ');const out=[];let cur='';w.forE
 const MOBILE0=window.innerWidth<700;
 if(MOBILE0){S=blank();hist=[];view='ex';yaw=45;elev=35;Z=1;PX=0;PY=0;EXS=1;try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}addEventListener('load',()=>scrollTo(0,0))}
 const svg=$('cut'),fig=$('fig');
-function draw(){try{window.molRefresh&&molRefresh()}catch(e){}const L0=S.layers,cw=AMF&&S.cov&&S.cov.on;if(cw)S.cov.on=false;if(S.cov&&!S.cov.on&&L0.some(l=>l.cv))S.layers=L0.filter(l=>!l.cv);try{return draw0()}finally{S.layers=L0;if(cw)S.cov.on=true}} function draw0(){
+function draw(){try{window.molRefresh&&molRefresh()}catch(e){}const L0=S.layers,cw=AMF&&S.cov&&S.cov.on;if(cw)S.cov.on=false;if(S.cov&&!S.cov.on&&L0.some(l=>l.cv))S.layers=L0.filter(l=>!l.cv);{const hasT=L0.some(l=>l.tp),vt=document.getElementById('vTop');if(!hasT)ONLYTP=false;if(vt){vt.hidden=!hasT;vt.setAttribute('aria-pressed',ONLYTP)}if(ONLYTP)S.layers=S.layers.filter(l=>l.tp)}try{return draw0()}finally{S.layers=L0;if(cw)S.cov.on=true}} function draw0(){
  if(!window.__BUILD&&!FITTRY){{const mw=document.getElementById('mlv');if(mw){const hs=S.layers.some(l=>{const p2=M(l.m).p;return (p2==='coils'||p2==='mini')&&l.box});mw.classList.toggle('none',!hs);mw.classList.toggle('off',(ANIM?ANIM.to:view)!=='ex')}}const e=document.getElementById('exv'),tw=document.getElementById('tpv'),off=(ANIM?ANIM.to:view)!=='ex';if(e)e.classList.toggle('off',off);if(tw){const md=(ANIM?ANIM.to:view);const hasT=S.layers.some(l=>l.tp);tw.classList.toggle('off',false);tw.classList.toggle('none',md==='ex'?!S.layers.some((l,i)=>l.tp&&S.layers[i+1]&&S.layers[i+1].tp===l.tp):!S.layers.some((l,i)=>l.tp&&S.layers[i+1]&&!S.layers[i+1].tp));if(window.__tpPos)window.__tpPos()}}
  const elev=effElev();
  const W=window.__FWO||fig.clientWidth;if(!W)return;FW=W;
@@ -2204,6 +2204,11 @@ $('ovX').onclick=()=>$('ovl').hidden=true;$('ovl').addEventListener('click',e=>{
 
 /* ---------- vista realistica 3D + Render HD: finestra a parte (non rallenta Layra) ---------- */
 window.__setVx=u=>{S.vx=u||'';persist()}; /* link Vectary del modello (vista realistica) */
+// vista catalogo: lastra assemblata, spigolo davanti a 45°, 18° dall'alto (come le foto del catalogo); foto senza indicazioni
+$('vCat').onclick=()=>{AMF=false;yaw=45;elev=18;Z=1;PX=0;PY=0;angUI();setView('as');amfBtns();$('vCatDl').hidden=false;draw()};
+$('vTop').onclick=()=>{ONLYTP=!ONLYTP;draw()};
+$('vCatDl').onclick=async()=>{const bt=$('vCatDl');bt.disabled=true;try{const nm=(S.name||'materasso').replace(/[^\w\-àèéìòù ]+/gi,'').trim().replace(/\s+/g,'_')+'_catalogo'+(ONLYTP?'_solo_topper':'')+'.png';
+  const c=await makeReal(false,'as'),blob=await new Promise(r=>c.toBlob(r,'image/png')),r=await saveFile(blob,nm);if(r==='fail'){$('ovT').textContent=nm;$('ovI').src=c.toDataURL('image/png');$('ovl').hidden=false}}finally{bt.disabled=false}};
 $('vReal').onclick=()=>{
  const col=l=>l.c||l.box||((MAT.find(x=>x.id===l.m)||{}).c)||'#dddddd';
  const d={n:S.name||'Materasso',L:+S.L||190,W:+S.W||160,vx:S.vx||'',ml:(+MLS||0),ly:S.layers.map(l=>({...l,c:col(l)}))};
