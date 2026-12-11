@@ -87,7 +87,7 @@ const renderer=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:tru
 const LOW=matchMedia('(pointer:coarse)').matches||(navigator.hardwareConcurrency||8)<=4||(navigator.deviceMemory||8)<=4;
 renderer.setPixelRatio(Math.min(devicePixelRatio,LOW?1.25:2));
 renderer.setSize(innerWidth,innerHeight);
-renderer.toneMapping=THREE.NeutralToneMapping;   // colori fedeli, bianchi puliti
+renderer.toneMapping=THREE.NoToneMapping;   // colori fedeli: la faccia superiore mostra il colore esatto della lastra
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFShadowMap;
 document.body.appendChild(renderer.domElement);
@@ -96,7 +96,7 @@ const scene=new THREE.Scene();
 scene.background=new THREE.Color(0xf4f5f7);
 const pmrem=new THREE.PMREMGenerator(renderer);
 scene.environment=pmrem.fromScene(new RoomEnvironment(),0.04).texture;
-scene.environmentIntensity=1.0;
+scene.environmentIntensity=0.47;
 
 const camera=new THREE.PerspectiveCamera(35,innerWidth/innerHeight,0.05,50);
 camera.position.set(2.1,1.35,2.3);
@@ -105,7 +105,7 @@ controls.target.set(0,0.1,0);
 controls.enableDamping=true;
 controls.maxPolarAngle=Math.PI*0.49;
 
-const sun=new THREE.DirectionalLight(0xffffff,1.2);   // luce principale (softbox)
+const sun=new THREE.DirectionalLight(0xffffff,1.15);   // luce principale (softbox)
 sun.position.set(1.8,3,1.2);
 sun.castShadow=true;
 sun.shadow.mapSize.set(LOW?1024:2048,LOW?1024:2048);
@@ -113,8 +113,8 @@ Object.assign(sun.shadow.camera,{left:-1.7,right:1.7,top:1.7,bottom:-1.7});
 sun.shadow.radius=9;
 sun.shadow.bias=-0.0004;
 scene.add(sun);
-const fill=new THREE.DirectionalLight(0xffffff,0.45); fill.position.set(-2.5,1.2,1.5); scene.add(fill);   // luce di riempimento
-const rim=new THREE.DirectionalLight(0xffffff,0.5); rim.position.set(-1,1.6,-2.5); scene.add(rim);       // controluce sui bordi
+const fill=new THREE.DirectionalLight(0xffffff,0.3); fill.position.set(-2.5,1.2,1.5); scene.add(fill);   // luce di riempimento
+const rim=new THREE.DirectionalLight(0xffffff,0.3); rim.position.set(-1,1.6,-2.5); scene.add(rim);       // controluce sui bordi
 
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(12,12),new THREE.ShadowMaterial({opacity:0.12}));
 floor.rotation.x=-Math.PI/2;
@@ -185,7 +185,7 @@ function foamMat(color,k=0.8,m){
   return new THREE.MeshPhysicalMaterial({
     color, roughness:f.r, roughnessMap:roughMap, metalness:0,
     map:cellMap, normalMap:pores, normalScale:new THREE.Vector2(kk,kk),
-    sheen:f.sh, sheenRoughness:0.55, sheenColor:new THREE.Color(color).lerp(new THREE.Color(0xffffff),0.4),
+    sheen:f.sh*0.4, sheenRoughness:0.55, sheenColor:new THREE.Color(color),
     clearcoat:f.cc, clearcoatRoughness:0.5,
     specularIntensity:0.35   // la schiuma non "luccica": riflesso speculare ridotto
   });
@@ -228,7 +228,7 @@ function springBlock(l,z0,h){
   {const p=cg.attributes.position;for(let i=0;i<p.count;i++){const y=p.getY(i),x=p.getX(i),zz=p.getZ(i),k=1+0.05*Math.cos(y/h*Math.PI*8);p.setX(i,x*k);p.setZ(i,zz*k)}cg.computeVertexNormals()}
   const fab=new THREE.MeshPhysicalMaterial({color:0xffffff,map:cellMap,roughness:0.9,sheen:0.6,sheenRoughness:0.7,sheenColor:new THREE.Color(0xffffff),specularIntensity:0.25});
   const im=new THREE.InstancedMesh(cg,fab,nu*nv),M4=new THREE.Matrix4(),ZC=l.zc||{},col=new THREE.Color();let k=0;
-  for(let a=0;a<nu;a++)for(let b=0;b<nv;b++){M4.makeTranslation(-iL/2+(a+.5)*pu,z0+h/2,-iW/2+(b+.5)*pv);im.setMatrixAt(k,M4);const zc=ZI?(ZC[ZI[a]]||(ZI[a]===1?'#9a9ea3':l.c||'#f2f2f0')):(l.c||'#f2f2f0');im.setColorAt(k,col.set(zc));k++}
+  for(let a=0;a<nu;a++)for(let b=0;b<nv;b++){M4.makeTranslation(-iL/2+(a+.5)*pu,z0+h/2,-iW/2+(b+.5)*pv);im.setMatrixAt(k,M4);const zg=ZI?ZI[a]:0,zc=ZC[zg]||(zg===1?'#9a9ea3':'#eceef0');im.setColorAt(k,col.set(zc));k++}
   im.castShadow=im.receiveShadow=true;G.add(im);G.userData.im=im;G.userData.h=h;
   if(l.box){const bm=l.fiber?coirMat(l.box):foamMat(l.box,0.8,'pu'),wall=(sx,sz,x,zz)=>{const g=new THREE.BoxGeometry(sx,h,sz);g.translate(x,z0+h/2,zz);boxUV(g);const m=new THREE.Mesh(g,bm);m.castShadow=m.receiveShadow=true;G.add(m)};
     wall(L,bw,0,-W/2+bw/2);wall(L,bw,0,W/2-bw/2);wall(bw,W-2*bw,-L/2+bw/2,0);wall(bw,W-2*bw,L/2-bw/2,0)}
@@ -253,6 +253,20 @@ function layer(bottom,top,holes=[]){
   boxUV(g);
   return g;
 }
+// pezzo di strato: tratto di lunghezza [i0,i1] e fascia di larghezza [w0,w1] (frazioni), per fasce, segmenti e inserti colorati
+function piece(bottom,top,holes,i0,i1,w0,w1){
+  const s=new THREE.Shape(); s.moveTo(xs[i0],bottom(i0));
+  for(let i=i0+1;i<=i1;i++) s.lineTo(xs[i],bottom(i));
+  for(let i=i1;i>=i0;i--) s.lineTo(xs[i],top(i));
+  s.closePath();
+  const xa=xs[i0],xb=xs[i1];
+  holes.forEach(h=>{const pts=h.getPoints();if(pts.every(q=>q.x>xa&&q.x<xb))s.holes.push(h)});
+  const dW=Math.max(0.001,(w1-w0)*W);
+  let g=new THREE.ExtrudeGeometry(s,{depth:dW,bevelEnabled:false,steps:1,curveSegments:20});
+  g.translate(0,0,-W/2+w0*W);
+  g=toCreasedNormals(g,Math.PI/5); boxUV(g); return g;
+}
+const ixc=c=>Math.max(0,Math.min(N,Math.round(c/190*N)));
 const X190=i=>cm(xs[i])*190/(L*100);           // posizioni di Layra (cm su 190)
 const crestPh=(cr,n)=>cr&&cr.length>1
   ? x=>{let k=0;while(k<cr.length-2&&x>cr[k+1])k++;return k+(x-cr[k])/(cr[k+1]-cr[k])}
@@ -302,7 +316,28 @@ ly.forEach(l=>{
       if(db.length)bot=i=>{const x=xs[i];let v=B0(i);for(const q of db)if(x>=q.x0&&x<=q.x1)v=Math.max(v,B0(i)+q.d);return v}}}
   if(l.sideHoles){const n=l.cn||24;for(let k=0;k<n;k+=2) holes.push(new THREE.Path().absarc(-L/2+(k+0.75)*L/n,z0+h*0.42,0.008,0,Math.PI*2,true))}
   const smooth=/gel|mem|cost|lat/.test(l.m||'');
+  // topper a cubetti (Nuvola Ceramic): base piena + cubetti 8 cm con sfumature marmoree bianche, stesso disegno di Layra
+  if(l.m==='top'){const c=l.c||'#7f6fcf',bt=Math.max(0.02,h*0.25),ct=h-bt,G=new THREE.Group(),C=new THREE.Color(c);
+    const bg=new THREE.BoxGeometry(L,bt,W);bg.translate(0,z0+bt/2,0);boxUV(bg);const bm=new THREE.Mesh(bg,foamMat('#'+C.clone().multiplyScalar(0.7).getHexString(),0.6,'mem'));bm.castShadow=bm.receiveShadow=true;G.add(bm);
+    const Lc=L*100,Wc=W*100,nu=Math.max(1,Math.round(Lc/8)),nv=Math.max(1,Math.round(Wc/8)),pu=L/nu,pv=W/nv,gp=0.12;
+    const cg=new THREE.BoxGeometry(pu*(1-gp),ct,pv*(1-gp));boxUV(cg,0.05);const mt=foamMat('#ffffff',0.6,'mem');mt.sheenColor=new THREE.Color(c);
+    const im=new THREE.InstancedMesh(cg,mt,nu*nv),M4=new THREE.Matrix4(),W1=new THREE.Color(0xffffff),cols=[C,C.clone().lerp(W1,0.55),C.clone().lerp(W1,0.85)];let k=0;
+    for(let a=0;a<nu;a++)for(let b=0;b<nv;b++){const A2=Math.floor((a+.5)/nu*Lc/8),B2=Math.floor((b+.5)/nv*Wc/8),n=Math.sin(A2*.55+B2*.3)*Math.cos(B2*.62-A2*.18)+Math.sin(A2*1.7+B2*2.3)*.35,ci=n>.45?2:n>.05?1:0;
+      M4.makeTranslation(-L/2+(a+.5)*pu,z0+bt+ct/2,-W/2+(b+.5)*pv);im.setMatrixAt(k,M4);im.setColorAt(k,cols[ci]);k++}
+    im.castShadow=im.receiveShadow=true;G.add(im);parts.push([G]);detail++;z=z1;return}
   if(l.m==='mol'||l.m==='mini'){parts.push([springBlock(l,z0,h)]);detail++;z=z1;return}
+  if(!l.egg&&((Array.isArray(l.strips)&&l.strips.length)||(Array.isArray(l.segs)&&l.segs.length)||(l.ins&&Array.isArray(l.ins.at)))){
+    const base=l.c||l.box||'#dddddd',G=new THREE.Group(),k=smooth?0.6:0.8,add=(geo,c)=>{const m=new THREE.Mesh(geo,foamMat(c,k,l.m));m.castShadow=m.receiveShadow=true;G.add(m)};
+    let B=bot;
+    if(l.ins&&Array.isArray(l.ins.at)){const I=l.ins,h0=(+I.h0||1.8)/100,h1=(+I.h1||3.1)/100,rg=I.at.map(([a,b])=>[ixc(a),ixc(b)]),B0=bot;
+      const hi=i=>{for(const [a,b] of rg)if(i>=a&&i<=b){const t=(i-a)/Math.max(1,b-a);return h0+(h1-h0)*Math.sin(Math.PI*t)}return 0};
+      B=i=>{const d=hi(i);return d?Math.min(top(i)-0.002,B0(i)+d):B0(i)};
+      rg.forEach(([a,b])=>{if(b>a)add(piece(B0,B,[],a,b,0,1),I.c||'#d22b33')});detail++}
+    const st=(Array.isArray(l.strips)&&l.strips.length)?l.strips:[[0,1,base]];
+    const cuts=[0,N],cs=[];(l.segs||[]).forEach(([a,b,c])=>{const ia=ixc(a),ib=ixc(b);if(ib>ia){cuts.push(ia,ib);cs.push([ia,ib,c])}});
+    const xc=[...new Set(cuts)].sort((p,q)=>p-q);
+    st.forEach(([w0,w1,sc])=>{for(let j=0;j<xc.length-1;j++){const i0=xc[j],i1=xc[j+1];if(i1<=i0)continue;const sg=cs.find(([a,b])=>i0>=a&&i1<=b);add(piece(B,top,holes,i0,i1,+w0,+w1),sg?sg[2]:(sc||base))}});
+    detail++;parts.push([G]);z=z1;return}
   const g=l.egg?(detail++,eggSlab(z0,h,l.egg)):layer(bot,top,holes);
   let post=null;
   if(l.m==='lat'&&(l.hp||l.hr)){const hp=+(l.hp||15),hr=+(l.hr||2.2);post=m=>{const pg=new THREE.PlaneGeometry(L,W);pg.rotateX(-Math.PI/2);pg.translate(0,z1+0.0006,0);m.add(new THREE.Mesh(pg,pinholeMat(l.c||'#f1e9d2',hp,hr)))};detail++}
@@ -311,8 +346,8 @@ ly.forEach(l=>{
 });
 if(!parts.length) parts.push([new THREE.BoxGeometry(L,0.2,W).translate(0,0.1,0),'#dddddd']);
 // controllo onesto: gli strati con sagomature che la vista 3D non sa ancora riprodurre vengono indicati
-const TODO={zone:'zone',d7:'onde a dente',cr:'creste',arch:'archi',cells:'celle',scal:'bordo a onde',strips:'fasce',slots:'asole',hooks:'uncini',grid:'griglia',ond:'fondo a ondine',ovals:'fori ovali',bcut:'tagli sotto',teeth:'dentini',tcut:'tagli',segs:'segmenti',marble:'marmorizzato',vents:'aerazioni',tl:'inserti',split:'doppia densità',hookTop:'uncini',wa:'onda',gr:'cubetti/moduli',rw:'sponde',gp:'granuli'};
-const MTODO={mz:'moduli a zone',gran:'agglomerato',rail:'base a vasca',top:'trapunta',air:'canali aria',bug:'bugnato',tiles:'inserti',wf:'doppia lastra'};
+const TODO={zone:'zone',d7:'onde a dente',cr:'creste',arch:'archi',cells:'celle',scal:'bordo a onde',slots:'asole',hooks:'uncini',grid:'griglia',ond:'fondo a ondine',ovals:'fori ovali',bcut:'tagli sotto',teeth:'dentini',tcut:'tagli',marble:'marmorizzato',vents:'aerazioni',tl:'inserti',split:'doppia densità',hookTop:'uncini',wa:'onda',gr:'cubetti/moduli',rw:'sponde',gp:'granuli'};
+const MTODO={mz:'moduli a zone',gran:'agglomerato',rail:'base a vasca',air:'canali aria',bug:'bugnato',tiles:'inserti',wf:'doppia lastra'};
 const miss=[];(D.ly||[]).forEach(l=>{const w=[];if(MTODO[l.m])w.push(MTODO[l.m]);for(const k in TODO)if(l[k]&&!(k==='wa'&&(l.pt||l.pb)))w.push(TODO[k]);if(w.length)miss.push((l.lab||l.m)+': '+[...new Set(w)].join(', '))});
 document.getElementById('sub').innerHTML=miss.length?'<span style="color:#b5541c">Vista 3D semplificata: non ancora riprodotti</span><br>'+miss.map(t=>t.replace(/[<>&]/g,'')).join('<br>'):(detail?'Sagomature, curve e fori letti dai dati di Layra':'Spessori e colori reali · lastre piane');
 const mats=[], meshes=[];let SPR=null;
@@ -322,6 +357,7 @@ for(const [g,c,k,mt,post,fib] of parts){
   if(post)post(m);
   mats.push(m.material); meshes.push(m); scene.add(m);
 }
+window.__L3={scene,camera,renderer,meshes,parts};
 const tot=meshes.reduce((a,m)=>Math.max(a,new THREE.Box3().setFromObject(m).max.y),0);
 const GAP=Math.max(0.06,tot*0.35);
 controls.target.set(0,(tot+GAP*(meshes.length-1))/2,0);
