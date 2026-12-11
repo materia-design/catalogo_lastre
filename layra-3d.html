@@ -184,7 +184,7 @@ function foamMat(color,k=0.8,m){
   const f=FOAM[m]||FOAM.pu, kk=k*f.n;
   return new THREE.MeshPhysicalMaterial({
     color, roughness:f.r, roughnessMap:roughMap, metalness:0,
-    map:cellMap, normalMap:pores, normalScale:new THREE.Vector2(kk,kk),
+    map:cellMap, normalMap:pores, normalScale:new THREE.Vector2(kk*0.35,kk*0.35),
     sheen:f.sh*0.4, sheenRoughness:0.55, sheenColor:new THREE.Color(color),
     clearcoat:f.cc, clearcoatRoughness:0.5,
     specularIntensity:0.35   // la schiuma non "luccica": riflesso speculare ridotto
