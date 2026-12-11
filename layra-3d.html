@@ -241,11 +241,18 @@ function springBlock(l,z0,h){
 const L=Math.max(0.5,(+D.L||190)/100), W=Math.max(0.4,(+D.W||160)/100);
 const N=1600, xs=[...Array(N+1)].map((_,i)=>-L/2+L*i/N);
 const cm=x=>(x+L/2)*100;                       // posizione in cm dall'inizio
+let NOTCH={b:[],t:[]};   // tagli sagomati del bordo (uncini): {x, hw, pts:[[dx,dz] in m]} 
+function outline(bottom,top,i0,i1){
+  const ins=(arr,list,yAt,sgn,rev)=>{let out=arr;for(const n of list){if(n.x<=xs[i0]+n.hw||n.x>=xs[i1]-n.hw)continue;const y0=yAt(n.x),pp=(rev?[...n.pts].reverse():n.pts).map(([dx,dz])=>[n.x+dx,y0+sgn*dz]);
+    const k=out.findIndex(q=>rev?q[0]>n.x-n.hw:q[0]<n.x+n.hw);out=out.filter(q=>Math.abs(q[0]-n.x)>=n.hw);const at=out.findIndex(q=>rev?q[0]>n.x:q[0]<n.x);out.splice(at<0?out.length:at,0,...pp)}return out};
+  const ix=x=>Math.max(0,Math.min(N,Math.round((x+L/2)/L*N)));
+  let B=[];for(let i=i0;i<=i1;i++)B.push([xs[i],bottom(i)]);
+  let T=[];for(let i=i1;i>=i0;i--)T.push([xs[i],top(i)]);
+  if(NOTCH.b.length)B=ins(B,NOTCH.b,x=>bottom(ix(x)),1,true);
+  if(NOTCH.t.length)T=ins(T,NOTCH.t,x=>top(ix(x)),-1,false);
+  const s=new THREE.Shape();s.moveTo(B[0][0],B[0][1]);for(let k=1;k<B.length;k++)s.lineTo(B[k][0],B[k][1]);for(const q of T)s.lineTo(q[0],q[1]);s.closePath();return s}
 function layer(bottom,top,holes=[]){
-  const s=new THREE.Shape(); s.moveTo(xs[0],bottom(0));
-  for(let i=1;i<=N;i++) s.lineTo(xs[i],bottom(i));
-  for(let i=N;i>=0;i--) s.lineTo(xs[i],top(i));
-  s.closePath();
+  const s=outline(bottom,top,0,N);
   s.holes.push(...holes);
   let g=new THREE.ExtrudeGeometry(s,{depth:W,bevelEnabled:false,steps:1,curveSegments:20});
   g.translate(0,0,-W/2);
@@ -255,15 +262,12 @@ function layer(bottom,top,holes=[]){
 }
 // pezzo di strato: tratto di lunghezza [i0,i1] e fascia di larghezza [w0,w1] (frazioni), per fasce, segmenti e inserti colorati
 function piece(bottom,top,holes,i0,i1,w0,w1){
-  const s=new THREE.Shape(); s.moveTo(xs[i0],bottom(i0));
-  for(let i=i0+1;i<=i1;i++) s.lineTo(xs[i],bottom(i));
-  for(let i=i1;i>=i0;i--) s.lineTo(xs[i],top(i));
-  s.closePath();
+  const s=outline(bottom,top,i0,i1);
   const xa=xs[i0],xb=xs[i1];
   holes.forEach(h=>{const pts=h.getPoints();if(pts.every(q=>q.x>xa&&q.x<xb))s.holes.push(h)});
   const dW=Math.max(0.001,(w1-w0)*W);
   let g=new THREE.ExtrudeGeometry(s,{depth:dW,bevelEnabled:false,steps:1,curveSegments:20});
-  g.translate(0,0,-W/2+w0*W);
+  g.translate(0,0,W/2-w1*W);   // fascia 0 = lato lungo in vista (come Layra)
   g=toCreasedNormals(g,Math.PI/5); boxUV(g); return g;
 }
 const ixc=c=>Math.max(0,Math.min(N,Math.round(c/190*N)));
@@ -297,7 +301,11 @@ ly.forEach(l=>{
   const gb=l.grv&&l.grv.bot, gt=l.grv&&l.grv.top;
   if(gb){const P=L/(gb.n||30), w=gb.w||.5, d=(gb.d||.3)*h*0.6;
     bot=i=>{const f=((xs[i]+L/2)/P)%1, t=(f-(0.5-w/2))/w;return z0+(t>0&&t<1?d*Math.pow(Math.sin(Math.PI*t),0.8):0)};detail++}
-  if(gt&&gt.wave){const ph=crestPh(gt.cr,gt.n||30), d=Math.min((gt.d||.4)*h,h*0.6);
+  if(gt&&Array.isArray(gt.sl)&&gt.sl.length){const Lm=L*100,SL=gt.sl.map(e=>Array.isArray(e)?e:[e]).map(([c,w,d2,r])=>[+c,(+(w??gt.w??.6))/2*190/Lm,+(d2??gt.sd??2),(+(r??gt.r??.4))*190/Lm,+(r??gt.r??.4)]);
+    const ddm=Math.min(h*100*0.8,Math.max(...SL.map(e=>e[2]))),T1=top;
+    const dep=x=>{let m2=0;for(const [x0,hw,d2,rr,rz] of SL){const ds=Math.abs(x-x0);if(ds<hw)m2=Math.max(m2,d2*Math.pow(Math.max(0,1-Math.pow(ds/hw,4)),.25));else if(ds<hw+rr){const q=(hw+rr-ds)/rr;m2=Math.max(m2,Math.min(d2,rz*(1-Math.sqrt(Math.max(0,1-q*q)))))}}return Math.min(ddm,m2)};
+    top=i=>T1(i)-dep(X190(i))/100;detail++}
+  else if(gt&&gt.wave){const ph=crestPh(gt.cr,gt.n||30), d=Math.min((gt.d||.4)*h,h*0.6);
     top=i=>z1-d*(0.5-0.5*Math.cos(2*Math.PI*ph(X190(i))));detail++}
   if(l.ribz){const zs=l.ribz, ph=x=>{for(const [a,b,n] of zs) if(x<=b) return (x-a)/(b-a)*n;return 0};
     top=i=>z1-0.012*(1-Math.pow(Math.abs(Math.sin(Math.PI*ph(X190(i)))),0.5));detail++}
@@ -315,6 +323,14 @@ ly.forEach(l=>{
       if(dt.length)top=i=>{const x=xs[i];let v=T0(i);for(const q of dt)if(x>=q.x0&&x<=q.x1)v=Math.min(v,T0(i)-q.d);return v};
       if(db.length)bot=i=>{const x=xs[i];let v=B0(i);for(const q of db)if(x>=q.x0&&x<=q.x1)v=Math.max(v,B0(i)+q.d);return v}}}
   if(l.sideHoles){const n=l.cn||24;for(let k=0;k<n;k+=2) holes.push(new THREE.Path().absarc(-L/2+(k+0.75)*L/n,z0+h*0.42,0.008,0,Math.PI*2,true))}
+  NOTCH={b:[],t:[]};
+  if(Array.isArray(l.hooks)&&l.hooks.length){const hs=(+l.hookS||1)/100;
+    const shp=ty=>{let p2;if(ty==='g')p2=[[.5,0],[.5,.9],[.38,1.05],[-.38,1.05],[-.5,.9],[-.5,0]];else if(ty==='t')p2=[[.14,0],[.14,.9],[1.05,1.3],[.9,1.42],[0,1.16],[-.9,1.42],[-1.05,1.3],[-.14,.9],[-.14,0]];
+      else if(ty==='r'){p2=[];for(let k=0;k<=10;k++){const a=Math.PI*k/10;p2.push([.55*Math.cos(a),.55*Math.sin(a)])}}
+      else{p2=[[.25,0],[.25,.62]];for(let k=0;k<=14;k++){const a=(-62+k*(304/14))*Math.PI/180;p2.push([.48*Math.cos(a),1.05+.48*Math.sin(a)])}p2.push([-.25,.62],[-.25,0])}
+      return p2.map(([dx,dz])=>[dx*hs,dz*hs])};
+    l.hooks.forEach(e=>{const cm=Array.isArray(e)?e[0]:e,ty=Array.isArray(e)?e[1]:'k',pts=shp(ty),hw=Math.max(...pts.filter(q=>q[1]<1e-6).map(q=>Math.abs(q[0])),0.0005);
+      (l.hookTop?NOTCH.t:NOTCH.b).push({x:-L/2+(+cm)/190*L,hw,pts})});detail++}
   const smooth=/gel|mem|cost|lat/.test(l.m||'');
   // topper a cubetti (Nuvola Ceramic): base piena + cubetti 8 cm con sfumature marmoree bianche, stesso disegno di Layra
   if(l.m==='top'){const c=l.c||'#7f6fcf',bt=Math.max(0.02,h*0.25),ct=h-bt,G=new THREE.Group(),C=new THREE.Color(c);
@@ -326,6 +342,7 @@ ly.forEach(l=>{
       M4.makeTranslation(-L/2+(a+.5)*pu,z0+bt+ct/2,-W/2+(b+.5)*pv);im.setMatrixAt(k,M4);im.setColorAt(k,cols[ci]);k++}
     im.castShadow=im.receiveShadow=true;G.add(im);parts.push([G]);detail++;z=z1;return}
   if(l.m==='mol'||l.m==='mini'){parts.push([springBlock(l,z0,h)]);detail++;z=z1;return}
+  if(l.split&&!(Array.isArray(l.strips)&&l.strips.length)){const at=+(l.split.at??.5);l={...l,strips:[[0,at,l.c||'#dddddd'],[at,1,l.split.c||'#dddddd']]}}
   if(!l.egg&&((Array.isArray(l.strips)&&l.strips.length)||(Array.isArray(l.segs)&&l.segs.length)||(l.ins&&Array.isArray(l.ins.at)))){
     const base=l.c||l.box||'#dddddd',G=new THREE.Group(),k=smooth?0.6:0.8,add=(geo,c)=>{const m=new THREE.Mesh(geo,foamMat(c,k,l.m));m.castShadow=m.receiveShadow=true;G.add(m)};
     let B=bot;
@@ -346,8 +363,8 @@ ly.forEach(l=>{
 });
 if(!parts.length) parts.push([new THREE.BoxGeometry(L,0.2,W).translate(0,0.1,0),'#dddddd']);
 // controllo onesto: gli strati con sagomature che la vista 3D non sa ancora riprodurre vengono indicati
-const TODO={zone:'zone',d7:'onde a dente',cr:'creste',arch:'archi',cells:'celle',scal:'bordo a onde',slots:'asole',hooks:'uncini',grid:'griglia',ond:'fondo a ondine',ovals:'fori ovali',bcut:'tagli sotto',teeth:'dentini',tcut:'tagli',marble:'marmorizzato',vents:'aerazioni',tl:'inserti',split:'doppia densità',hookTop:'uncini',wa:'onda',gr:'cubetti/moduli',rw:'sponde',gp:'granuli'};
-const MTODO={mz:'moduli a zone',gran:'agglomerato',rail:'base a vasca',air:'canali aria',bug:'bugnato',tiles:'inserti',wf:'doppia lastra'};
+const TODO={zone:'zone',d7:'onde a dente',cr:'creste',arch:'archi',cells:'celle',scal:'bordo a onde',slots:'asole',grid:'griglia',ond:'fondo a ondine',ovals:'fori ovali',bcut:'tagli sotto',teeth:'dentini',tcut:'tagli',marble:'marmorizzato',vents:'aerazioni',tl:'inserti',wa:'onda',gr:'cubetti/moduli',rw:'sponde',gp:'granuli'};
+const MTODO={mz:'moduli a zone',gran:'agglomerato',rail:'base a vasca',air:'canali aria',bug:'bugnato',tiles:'inserti',wf:''};
 const miss=[];(D.ly||[]).forEach(l=>{const w=[];if(MTODO[l.m])w.push(MTODO[l.m]);for(const k in TODO)if(l[k]&&!(k==='wa'&&(l.pt||l.pb)))w.push(TODO[k]);if(w.length)miss.push((l.lab||l.m)+': '+[...new Set(w)].join(', '))});
 document.getElementById('sub').innerHTML=miss.length?'<span style="color:#b5541c">Vista 3D semplificata: non ancora riprodotti</span><br>'+miss.map(t=>t.replace(/[<>&]/g,'')).join('<br>'):(detail?'Sagomature, curve e fori letti dai dati di Layra':'Spessori e colori reali · lastre piane');
 const mats=[], meshes=[];let SPR=null;
