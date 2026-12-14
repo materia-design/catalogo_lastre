@@ -546,6 +546,65 @@ const PRESETS=[
   {m:'pu',h:3,d:25,c:'#c4c6c9',lab:'Foam D25 grigio',det:'Topper BiComfort · D25',tp:'Topper BiComfort'}]},
  {name:'Memory 3 strati',firm:'Medio',layers:[{m:'mem',h:5,d:55},{m:'pu',h:14,d:30},{m:'pu',h:3,d:25,c:'#f2c6cf'}]},
  {name:'Lattice naturale',firm:'Morbido',layers:[{m:'lat',h:6,d:65},{m:'pu',h:12,d:35}]}];
+// ===== Catalogo lastre Dream SP (12 dic 2026, rev.3): linee, sottocategorie, prezzi 160×190 e nuove lastre =====
+{const P=n=>PRESETS.find(p=>p.name===n),Y=(m,h,d,c,lab,x)=>({m,h,d,c,lab,...(x||{})});
+ const C={grigio:'#b3b5b8',bianco:'#f3f3f1',giallo:'#f1e59c',celeste:'#bfe3f0',rosa:'#f2b3c3',rosso:'#d6373b',blu:'#2f5fae',verde:'#2f9a6a',nero:'#2b2b2d',viola:'#4b2f8a',amaranto:'#8e1f3a',natura:'#e3d3a8',biogreen:'#8fcf9a',
+  mSoft:'#f4f2ec',mEM40:'#efece4',mCielo:'#a9d4ef',mBlu:'#4f7fc4',mVisco:'#3f6fc0',mCool:'#8fd3ea',mAir:'#8fdcf5',airF:'#1f9b66',airS:'#5fc79a',mYlang:'#f2c94c',mVita:'#e9773a',mAloe:'#37c3b8',mGins:'#d42a2a',mMin:'#8a8f96',mSilver:'#c4c7cb',mXform:'#7a7b7d'};
+ const EGG={n:40,m:34,d:1.6},RB=[[30.2,55,'#1e9e5c'],[75,125,'#1d1d1f'],[146,164,'#1e9e5c']],INS={at:[[25.6,56.6],[80.5,111.5],[135,166]],h0:1.8,h1:3.1,c:'#d22b33'};
+ const ESS=(c,e)=>[[0,.06,e],[.06,.44,c],[.44,.56,e],[.56,.94,c],[.94,1,e]];
+ // linea di catalogo e prezzo delle lastre già presenti
+ const SET={'ErgoPure':['SINERGY Ergo',110],'New Maximo':['SINERGY Ergo',158],'New AquaForm':['SINERGY Ergo',182],'Five Comfort':['SINERGY Fresh',128],
+  'Biotherapy':['SINERGY Nature',168],'Multiginseng':['SINERGY Nature',178],'Double Seven':['SINERGY Nature',220],'TrioSilver':['SINERGY Tech',148],'Carbon5':['SINERGY Tech',188],
+  'Foam20':['AIRSPRING Ergo',98],'Grey Spring':['AIRSPRING Ergo',116],'Coco 1600':['AIRSPRING Nature',360],'Pink Spring':['AIRSPRING Nature',null],
+  'Topper BiComfort':['EVO Topper',42],'Topper Nuvola Ceramic':['EVO Topper',66],'Topper SuperAir':['EVO Topper',80],
+  'Base PoliDuo':['EVO Basi',84],'Pocket18':['EVO Basi',110],'Base Rainbow Foam':['EVO Basi',110]};
+ Object.entries(SET).forEach(([n,[l,pz]])=>{const p=P(n);if(p){p.linea=l;p.prezzo=pz}});
+ // composizioni aggiornate come nel catalogo (le sagome restano sugli strati che non cambiano)
+ {const p=P('Five Comfort');if(p){const [m0,r,b1,g,b2]=p.layers;p.layers=[{...m0,c:'#3b6fc4',d:35,lab:'Memory blu D35'},Y('pu',3,25,'#efcf63','Foam D25 giallo'),{...b1},{...g,h:1.5,d:25,c:C.verde,lab:'Foam D25 verde'},{...b2}]}}
+ {const p=P('Biotherapy');if(p){const [a,r,b,n,ce,gi]=p.layers;p.layers=[{...a,h:4.5,vh:4.5},{...n,lab:'Foglio nero'},{...r,lab:'Foglio rosso'},{...ce,h:8.1},{...b,h:3.6},Y('pu',4,30,C.rosa,'Foam D30 rosa')]}}
+ {const p=P('Carbon5');if(p){const [x,r,e,g,n]=p.layers;p.layers=[{...x,c:C.mYlang,d:50,lab:'Memory Ylang',marble:0},{...n,h:3.5,lab:'Foam D30 nero',det:'',hooks:null,hookC:null},{...e,lab:'Foam D30 nero + D30PK ESS'},{...g,lab:'Foam D25 grigio + inserti D35 rosso'},{...r,lab:'Foglio rosso'}]}}
+ {const p=P('TrioSilver');if(p){p.layers[0]={...p.layers[0],c:C.mSilver,lab:'Memory Silver',marble:0};p.layers[1]={...p.layers[1],d:25,lab:'Foam D25 rosso'}}}
+ {const p=P('New Maximo');if(p){p.layers[0]={...p.layers[0],d:40,lab:'Memory EM40 bianco'};p.layers[1]={...p.layers[1],lab:'Foglio rosso'};p.layers[3]={...p.layers[3],h:7.5}}}
+ {const p=P('ErgoPure');if(p){p.layers[0]={...p.layers[0],lab:'Memory EM40 bianco'};p.layers[1]={...p.layers[1],h:18.2}}}
+ {const p=P('Pocket18');if(p){const mol=p.layers[1];p.layers=[Y('pu',1.5,25,C.verde,'Foam D25 verde'),{...mol,d:30,box:'#f19bb5',lab:'Box D30 rosa · 800 molle insacchettate · 7 zone'},Y('pu',3,25,C.grigio,'Foam D25 grigio')]}}
+ {const p=P('Base Rainbow Foam');if(p){p.layers[0]={...p.layers[0],h:7.5,lab:'Foam D25 giallo / rosa sagomato'};p.layers[1]={...p.layers[1],h:3,lab:'Inserto Rainbow'};p.layers[2]={...p.layers[2],h:7.5,lab:'Foam D30 rosa / giallo'}}}
+ // nuove lastre (piatte: le sagomature si aggiungono dopo, una per volta)
+ const N=(name,linea,prezzo,layers,x)=>({name,linea,prezzo,firm:'Medio',layers,...(x||{})});
+ const T=(name,layers)=>layers.map(l=>({...l,det:(l.det?l.det+' · ':'')+name,tp:name}));
+ PRESETS.push(
+  N('Easy Visco','SINERGY Ergo',96,[Y('mem',5,40,C.mSoft,'Memory Soft'),Y('pu',16,25,C.grigio,'Foam D25 grigio')]),
+  N('SoftErgo','SINERGY Ergo',114,[Y('mem',4.5,40,C.mSoft,'Memory Soft'),Y('pu',8.8,25,C.giallo,'Foam D25 giallo'),Y('pu',8.7,23,C.celeste,'Foam D23 celeste')],{note:'ex MultiOnda'}),
+  N('EcoGel','SINERGY Fresh',74,[Y('mem',4,50,C.mCielo,'Memory Cielo'),Y('pu',15,23,C.celeste,'Foam D23 celeste')]),
+  N('Visco Bugno','SINERGY Fresh',96,[Y('mem',4.5,35,C.mVisco,'Memory blu Viscoflex D35',{det:'bugnato',egg:EGG}),Y('pu',18,23,C.celeste,'Foam D23 celeste')]),
+  N('Life Gel','SINERGY Fresh',138,[Y('mem',6.5,44,C.mBlu,'Memory blu D44'),Y('pu',8.8,25,C.giallo,'Foam D25 giallo'),Y('pu',6.9,25,C.grigio,'Foam D25 grigio')]),
+  N('CoolFirm','SINERGY Fresh',138,[Y('gel',4.8,50,C.mCool,'Memory CoolGel D50'),Y('pu',9,25,C.grigio,'Foam D25 grigio'),Y('pu',9,30,C.rosa,'Foam D30 rosa')]),
+  N('SalusGel','SINERGY Fresh',150,[Y('gel',4.5,50,C.mCool,'Memory CoolGel D50',{det:'bugnato e forato',egg:EGG}),Y('pu',4,25,C.giallo,'Foam D25 giallo'),Y('pu',14.5,30,C.celeste,'Foam D30 celeste')],{note:'ex SalusDesign'}),
+  N('VentoPlus','SINERGY Fresh',154,[Y('mem',5,50,C.mAir,'Memory AirSense'),Y('pu',5.9,25,C.bianco,'Foam D25 bianco'),Y('pu',6,30,C.celeste,'Foam D30 celeste'),Y('pu',6.1,25,C.bianco,'Foam D25 bianco')]),
+  N('NaturaGel','SINERGY Fresh',182,[Y('mem',3,50,C.mBlu,'Memory blu'),Y('mem',4.5,40,C.mEM40,'Memory EM40 bianco'),Y('pu',13.5,35,C.natura,'Foam D35 Natura',{det:'lavorazione laser'})]),
+  N('Respiro','SINERGY Fresh',290,[Y('mem',3.5,50,C.mAir,'Memory AirSense'),Y('air',3.5,50,C.airS,'AirSense Soft 5020',{marble:1}),Y('air',3,50,C.airF,'AirSense Firm 5045',{marble:1}),Y('air',13.5,50,C.airF,'AirSense Firm 5045',{marble:1})]),
+  N('Y-Color','SINERGY Nature',164,[Y('mem',6.5,50,C.mYlang,'Memory YlangTouch'),Y('wsh',2.5,35,'#e0283a','Inserto Rainbow',{vivid:1,segs:RB}),Y('pu',14,30,C.celeste,'Foam D30 celeste')],{note:'ex Ylang Insertion'}),
+  N('Y-Trio','SINERGY Nature',108,[Y('mem',5,50,C.mYlang,'Memory Ylang'),Y('pu',8.2,25,C.grigio,'Foam D25 grigio'),Y('pu',8.8,25,C.bianco,'Foam D25 bianco')]),
+  N('OroSoft','SINERGY Nature',140,[Y('mem',4.8,50,C.mVita,'Memory Vitaminic'),Y('pu',8,30,C.nero,'Foam D30 nero'),Y('pu',10,25,C.giallo,'Foam D25 giallo')]),
+  N('BioForma PLUS','SINERGY Nature',158,[Y('mem',4.5,50,C.mAloe,'Memory Aloe'),Y('pu',1.5,35,C.verde,'Foam D35 verde'),Y('pu',16,36,C.biogreen,'Foam D36 Biogreen')]),
+  N('NuvolaAloe','SINERGY Nature',188,[Y('mem',2.5,50,C.mAloe,'Memory Aloe'),Y('pu',4.5,30,C.nero,'Foam D30 nero'),Y('pu',1.5,35,C.verde,'Foam D35 verde'),Y('pu',9,30,C.nero,'Foam D30 nero'),Y('pu',1.5,35,C.verde,'Foam D35 verde'),Y('pu',4.5,30,C.nero,'Foam D30 nero')]),
+  N('GinTech','SINERGY Nature',200,[Y('mem',4.5,50,C.mGins,'Memory Ginseng'),Y('mem',3,40,C.mSoft,'Memory soft bianco'),Y('pu',3,30,C.nero,'Foam D30 nero'),Y('pu',1.8,25,C.rosso,'Foam D25 rosso'),Y('pu',4,30,C.nero,'Foam D30 nero'),Y('pu',1.8,25,C.rosso,'Foam D25 rosso'),Y('pu',5,30,C.nero,'Foam D30 nero')]),
+  N('YlangForma PLUS','SINERGY Nature',230,[Y('mem',5,50,C.mYlang,'Memory YlangTouch stampo'),Y('pu',1.5,30,C.nero,'Foam D30 nero'),Y('wbase',6.3,25,C.bianco,'Foam D25 bianco + inserti D35 rosso',{plain:1,ins:INS}),Y('pu',6.3,30,C.celeste,'Foam D30 celeste'),Y('pu',3.5,40,C.viola,'Foam D40 viola')]),
+  N('DoubleCeramic','SINERGY Tech',116,[Y('mem',4,50,C.mMin,'Memory Mineral',{marble:1}),Y('pu',14,25,C.grigio,'Foam D25 grigio'),Y('pu',4,25,C.rosso,'Foam D25 rosso')]),
+  N('Mineral5','SINERGY Tech',174,[Y('mem',4.3,50,C.mMin,'Memory MineralTech',{marble:1}),Y('pu',4.3,30,C.rosa,'Foam D30 rosa'),Y('wsh',5,30,'#232426','Foam D30 nero + D30PK ESS',{strips:ESS('#232426','#f1efeb')}),Y('pu',9.4,25,C.rosso,'Foam D25 rosso')]),
+  N('Mineral Snake','SINERGY Tech',198,[Y('mem',4.5,50,C.mMin,'Memory MineralTech',{marble:1}),Y('pu',4.5,25,C.rosso,'Foam D25 rosso'),Y('pu',10.2,35,C.natura,'Foam D35 Natura'),Y('pu',3.7,30,C.nero,'Foam D30 nero')]),
+  N('SilverTech','SINERGY Tech',234,[Y('mem',5,65,C.mSilver,'Memory Silver D65'),Y('pu',3.5,40,C.viola,'Foam D40 viola'),Y('pu',5.8,30,C.nero,'Foam D30 nero'),Y('wbase',7.2,25,C.bianco,'Foam D25 bianco sagomato + 3 inserti',{plain:1,ins:INS}),Y('pu',1.5,35,C.rosso,'Foglio rosso')]),
+  N('ErgoSpring','AIRSPRING Ergo',124,[Y('mem',3,40,C.mSoft,'Memory Soft bianco'),Y('pu',3,25,C.grigio,'Foam D25 grigio'),Y('mol',14,25,null,'Box D25 grigio non forato',{det:'molle insacchettate in box perimetrale',box:'#b3b5b8'}),Y('pu',3,25,C.grigio,'Foam D25 grigio')]),
+  N('Sport 2000','AIRSPRING Nature',236,[Y('pu',.5,30,C.nero,'Foam D30 nero'),Y('mem',4.5,50,C.mGins,'Memory Ginseng'),Y('pu',1.5,30,C.nero,'Foam D30 nero'),Y('mini',2,30,null,'Box D30PK Micro2000',{det:'micromolle insacchettate'}),Y('pu',6.4,35,C.rosso,'Foam D35 rosso'),Y('pu',1.5,30,C.nero,'Foam D30 nero'),Y('pu',6.6,35,C.rosso,'Foam D35 rosso')]),
+  N('Bugno11-800','AIRSPRING Fresh',null,[Y('mem',4,35,C.mVisco,'Memory Viscoflex blu bugnato',{det:'bugnato',egg:EGG}),Y('pu',1.5,25,C.verde,'Foam D25 verde'),Y('mol',14,25,null,'Box D25 grigio',{det:'800 molle insacchettate in box perimetrale',box:'#a6a8ab'}),Y('pu',3,25,C.grigio,'Foam D25 grigio')]),
+  N('SuperAir Pocket','AIRSPRING Fresh',null,[Y('mem',3,50,C.mAir,'Memory AirSense Celeste'),Y('air',3,50,C.airF,'AirSense FastFirm 5045',{marble:1}),Y('mol',14,30,null,'Box D30PK',{det:'molle insacchettate in box perimetrale',box:'#efb3c0'}),Y('pu',3,25,C.grigio,'Foam D25 grigio')]),
+  N('RockGel','AIRSPRING Fresh',160,[Y('gel',3,50,C.mCool,'Memory CoolGel forato liscio'),Y('pu',3,30,C.rosa,'Foam D30 rosa'),Y('mol',14,30,null,'Box D30PK',{det:'molle insacchettate in box perimetrale',box:'#efb3c0'}),Y('pu',3,30,C.rosa,'Foam D30 rosa')]),
+  N('Piramid Spring','AIRSPRING Tech',null,[Y('mem',2.5,50,C.mXform,'Memory XForm',{marble:1}),Y('pu',4,25,C.rosso,'Foam D25 rosso'),Y('mol',14,30,null,'Box D30 rosa · AirSpring800',{det:'800 molle insacchettate in box perimetrale',box:'#efb3c0'}),Y('pu',3,25,C.grigio,'Foam D25 grigio')]),
+  N('Royal Pocket','AIRSPRING Tech',138,[Y('mem',4,50,C.mCielo,'Memory Cielo bugnato 11',{det:'bugnato',egg:EGG}),Y('pu',3,25,C.grigio,'Foam D25 grigio'),Y('mol',14,25,null,'Box D25 grigio con feltro sopra',{det:'molle insacchettate in box perimetrale',box:'#a6a8ab'}),Y('pu',3,25,C.grigio,'Foam D25 grigio')],{note:'ex King'}),
+  N('Topper GelPure','EVO Topper',58,T('Topper GelPure',[Y('gel',3.5,50,C.mCool,'Memory CoolGel forato'),Y('pu',1.5,35,C.blu,'Foam D35 blu liscio')]),{topper:1}),
+  N('Base StretchBio','EVO Basi',124,[Y('pu',17.5,35,C.biogreen,'Foam D35 Biogreen')]),
+  N('Base SmartZone ESS','EVO Basi',132,[Y('wsh',5.5,30,'#e0283a','Inserto Rainbow + ESS D30PK',{vivid:1,segs:RB,strips:[[0,.06,'#f1efeb'],[.06,.44,'#e0283a'],[.44,.56,'#f1efeb'],[.56,.94,'#e0283a'],[.94,1,'#f1efeb']]}),Y('pu',1.5,30,C.nero,'Foam D30 nero'),Y('pu',11,30,C.rosa,'Foam D30 rosa')]),
+  N('Base Elast HD','EVO Basi',170,[Y('pu',8,40,C.amaranto,'Foam D40 amaranto'),Y('pu',1.5,30,C.nero,'Foam D30 nero'),Y('pu',8,40,C.amaranto,'Foam D40 amaranto')]));
+}
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=(n,d=1)=>Number(n).toLocaleString('it-IT',{maximumFractionDigits:d});
 const $=id=>document.getElementById(id);
@@ -628,7 +687,7 @@ const lsub=l=>{const p=[`${fmt(l.h)} cm`];if(l.det)p.push(l.det);else if(!isSpri
 
 $('fSize').innerHTML=SIZES.map(s=>`<option>${s[0]}</option>`).join('');
 // gli esempi diventano modelli salvati (una sola volta: se li elimini non ricompaiono)
-const presetModel=p=>{const b=blank();return {...b,...(p.topper?{topper:1}:{}),linea:p.linea||'',W:p.W||b.W,L:p.L||b.L,name:p.name,code:p.code||'',firm:p.firm,cover:p.cover||b.cover,layers:clone(p.layers),cov:p.cov?{...COVDEF,...clone(p.cov)}:{...COVDEF}}};
+const presetModel=p=>{const b=blank();return {...b,...(p.topper?{topper:1}:{}),linea:p.linea||'',prezzo:p.prezzo??null,note:p.note||'',W:p.W||b.W,L:p.L||b.L,name:p.name,code:p.code||'',firm:p.firm,cover:p.cover||b.cover,layers:clone(p.layers),cov:p.cov?{...COVDEF,...clone(p.cov)}:{...COVDEF}}};
 try{if(!localStorage.getItem('sp-mb-seeded')){let list=JSON.parse(localStorage.getItem('sp-mb-models'))||[];
  PRESETS.forEach(p=>{if(!list.some(m=>m.name===p.name&&(m.code||'')===(p.code||'')))list.push(presetModel(p))});
  localStorage.setItem('sp-mb-models',JSON.stringify(list));localStorage.setItem('sp-mb-seeded','1');localStorage.setItem('sp-mb-seed-bio','1')}}catch(e){}
@@ -731,6 +790,10 @@ try{if(!localStorage.getItem('sp-mb-seed-mg')){let list=JSON.parse(localStorage.
 // nuove lastre aggiunte dopo il primo avvio (una sola volta, senza toccare i modelli esistenti)
 try{if(!localStorage.getItem('sp-mb-seed-bio')){let list=JSON.parse(localStorage.getItem('sp-mb-models'))||[];const p=PRESETS.find(x=>x.name==='Biotherapy');
  if(p&&!list.some(m=>m.name==='Biotherapy'))list.push(presetModel(p));localStorage.setItem('sp-mb-models',JSON.stringify(list));localStorage.setItem('sp-mb-seed-bio','1')}}catch(e){}
+try{if(!localStorage.getItem('sp-mb-seed-cat26')){let list=JSON.parse(localStorage.getItem('sp-mb-models'))||[];const UPD=new Set(['Five Comfort','Biotherapy','Carbon5','TrioSilver','New Maximo','ErgoPure','Pocket18','Base Rainbow Foam']);   // catalogo Dream SP 12/12/2026
+ const up=m=>{const p=PRESETS.find(x=>x.name===m.name);if(!p||!/^(SINERGY|AIRSPRING|EVO|LATEX)/.test(p.linea||'')||(m.cat||'Magazzino')!=='Magazzino')return m;m.linea=p.linea;m.prezzo=p.prezzo??null;if(UPD.has(p.name))m.layers=clone(p.layers);return m};
+ list=list.map(up);PRESETS.filter(p=>/^(SINERGY|AIRSPRING|EVO|LATEX)/.test(p.linea||'')).forEach(p=>{if(!list.some(m=>m.name===p.name&&(m.cat||'Magazzino')==='Magazzino'))list.push(presetModel(p))});
+ localStorage.setItem('sp-mb-models',JSON.stringify(list));const cur=JSON.parse(localStorage.getItem('sp-mb-current')||'null');if(cur)localStorage.setItem('sp-mb-current',JSON.stringify(up(cur)));if(S)up(S);localStorage.setItem('sp-mb-seed-cat26','1')}}catch(e){}
 
 function renderCov(){if(!S.cov)S.cov={...COVDEF};const C=S.cov;if(typeof syncDD==='function')syncDD();$('cOn').checked=!!C.on;$('cName').value=C.name||'';$('cSub').value=C.sub||'';$('cTop').value=C.top;$('cBand').value=C.band;$('cPipe').value=C.pipe||'#c9ccd1';$('cStyle').value=C.style||'onde';$('cZip').value=C.zip||'#ffffff';$('zipRow').hidden=(C.style||'onde')!=='med'}
 function renderFields(){renderCov();
@@ -2299,7 +2362,7 @@ SPR.kick();
 }
 
 // Catalogo lastre: categorie e sottocategorie (selezionando una voce si filtrano le lastre di quella linea)
-{const CTG=[['SINERGY',['Nature','Tech','Fresh','Ergo']],['AIRSPRING',['Nature','Tech','Fresh','Ergo']],['LATEX EXPERIENCE',[]],['EVO (basi + topper)',[]]];
+{const CTG=[['SINERGY',['Nature','Tech','Fresh','Ergo']],['AIRSPRING',['Nature','Tech','Fresh','Ergo']],['LATEX EXPERIENCE',[]],['EVO',['Basi','Topper']]];
  const L=document.getElementById('ctgL'),B=document.getElementById('ctgDDb'),open=v=>{L.hidden=!v;B.setAttribute('aria-expanded',v)};
  L.innerHTML=CTG.map(([c,sub])=>sub.length?`<div class="cth">${c}</div>`+sub.map(x=>`<button type="button" class="ddi" role="option" data-ctg="${c} ${x}">${x}</button>`).join(''):`<button type="button" class="ddi top" role="option" data-ctg="${c}">${c}</button>`).join('');
  B.onclick=e=>{e.stopPropagation();open(L.hidden)};
@@ -2373,18 +2436,18 @@ document.getElementById('dlMenu').addEventListener('click',e=>{const b=e.target.
 
 // ===== Navigazione lastre: barra laterale (computer) e barra in basso (tablet/telefono) =====
 {const G=id=>document.getElementById(id),E=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
- const CTG=[['SINERGY',['Nature','Tech','Fresh','Ergo']],['AIRSPRING',['Nature','Tech','Fresh','Ergo']],['LATEX EXPERIENCE',[]],['EVO (basi + topper)',[]]],CTGK=new Set();CTG.forEach(([c,s])=>s.length?s.forEach(x=>CTGK.add(c+' '+x)):CTGK.add(c));
+ const CTG=[['SINERGY',['Nature','Tech','Fresh','Ergo']],['AIRSPRING',['Nature','Tech','Fresh','Ergo']],['LATEX EXPERIENCE',[]],['EVO',['Basi','Topper']]],CTGK=new Set();CTG.forEach(([c,s])=>s.length?s.forEach(x=>CTGK.add(c+' '+x)):CTGK.add(c));
  let MODE=null;const K=m=>(m.cat||'Magazzino')+'|'+m.name+'|'+(m.code||'');
  const mode=()=>MODE||(CTGK.has(window.LX.st().LIN)?'cat':'mag');
- const data=()=>{const X=window.LX,st=X.st(),M=X.models().filter(m=>(m.cat||'Magazzino')===st.CAT&&!m.topper),lines=X.linesOf(X.models()).filter(n=>!CTGK.has(n)),cnt=n=>M.filter(m=>m.linea===n).length;
+ const data=()=>{const X=window.LX,st=X.st(),M=X.models().filter(m=>(m.cat||'Magazzino')===st.CAT&&(!m.topper||mode()==='cat')),lines=X.linesOf(X.models()).filter(n=>!CTGK.has(n)),cnt=n=>M.filter(m=>m.linea===n).length;
   const inLin=M.filter(m=>st.LIN===st.LINALL||(st.LIN===st.LINNONE?!m.linea:m.linea===st.LIN)).sort((a,b)=>a.name.localeCompare(b.name,'it'));return{X,st,M,lines,cnt,inLin}};
  const col=m=>{const l=(m.layers||[]).find(x=>!x.tp)||(m.layers||[])[0];return l&&l.c||'#ccc'};
  const isCur=(m,st)=>m.name===st.S.name&&(m.code||'')===(st.S.code||'');
  function secOrigin(d){return `<div class="gtg"><button data-mode="mag" class="${mode()==='mag'?'on':''}">Magazzino</button><button data-mode="cat" class="${mode()==='cat'?'on':''}">Catalogo</button></div>`+
   (mode()==='mag'&&d.st.CATS.length>1?`<div class="gcat">${d.st.CATS.map(c=>`<button data-cat="${E(c)}" class="${c===d.st.CAT?'on':''}">${E(c)}</button>`).join('')}</div>`:'')}
- function secLines(d){if(mode()==='cat')return CTG.map(([c,sub])=>sub.length?`<div class="h">${E(c)}</div>`+sub.map(x=>{const k=c+' '+x;return `<button class="gi ${d.st.LIN===k?'on':''}" data-lin="${E(k)}">${E(x)}<span>${d.cnt(k)}</span></button>`}).join(''):`<button class="gi ${d.st.LIN===c?'on':''}" data-lin="${E(c)}">${E(c)}<span>${d.cnt(c)}</span></button>`).join('');
+ function secLines(d){if(mode()==='cat')return CTG.map(([c,sub])=>sub.length?`<div class="h">${E(c)}</div>`+sub.map(x=>{const k=c+' '+x;return `<button class="gi ${d.st.LIN===k?'on':''}" data-lin="${E(k)}">${E(x)}<span>${d.cnt(k)}</span></button>`}).join(''):`<div class="h">${E(c)}</div><button class="gi ${d.st.LIN===c?'on':''}" data-lin="${E(c)}">Tutte<span>${d.cnt(c)}</span></button>`).join('');
   return `<button class="gi ${d.st.LIN===d.st.LINALL?'on':''}" data-lin="${d.st.LINALL}">Tutte<span>${d.M.length}</span></button>`+d.lines.map(n=>`<button class="gi ${d.st.LIN===n?'on':''}" data-lin="${E(n)}">${E(n)}<span>${d.cnt(n)}</span></button>`).join('')}
- function secSlabs(d){return d.inLin.length?d.inLin.map(m=>`<button class="gi ${isCur(m,d.st)?'sel':''}" data-k="${E(K(m))}"><i style="background:${col(m)}"></i>${E(m.name)}${m.code?`<span>${E(m.code)}</span>`:''}</button>`).join(''):'<p class="note" style="margin:4px 8px">Nessuna lastra qui.</p>'}
+ function secSlabs(d){return d.inLin.length?d.inLin.map(m=>`<button class="gi ${isCur(m,d.st)?'sel':''}" data-k="${E(K(m))}"><i style="background:${col(m)}"></i>${E(m.name)}${mode()==='cat'&&m.prezzo?`<span>€ ${E(m.prezzo)}</span>`:m.code?`<span>${E(m.code)}</span>`:''}</button>`).join(''):'<p class="note" style="margin:4px 8px">Nessuna lastra qui.</p>'}
  function secTop(d){const cur=d.X.curTop(),T=d.X.tops();return `<button class="gi tp ${!cur?'sel':''}" data-top="">Nessun topper</button>`+T.map(t=>`<button class="gi tp ${cur===t.name?'sel':''}" data-top="${E(t.name)}">+ ${E(t.name)}</button>`).join('')}
  function side(){const d=data();G('gSide').innerHTML=secOrigin(d)+`<div class="h">${mode()==='cat'?'CATALOGO':'LINEE'}</div>`+secLines(d)+`<div class="h">LASTRE</div>`+secSlabs(d)+`<div class="h">TOPPER</div>`+secTop(d)}
  const linName=(d)=>d.st.LIN===d.st.LINALL?'Tutte':d.st.LIN===d.st.LINNONE?'Senza linea':d.st.LIN;
