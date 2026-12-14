@@ -2152,24 +2152,25 @@ let NOISET=null;function noiseTile(){if(NOISET)return NOISET;const S=509,c=docum
 let FOAMHP=null;async function foamHP(){if(FOAMHP)return FOAMHP;const ti=new Image();ti.src=FOAMTILE;await ti.decode();const W=ti.naturalWidth,H=ti.naturalHeight,a=document.createElement('canvas');a.width=W;a.height=H;const ag=a.getContext('2d');ag.drawImage(ti,0,0);
  const b=document.createElement('canvas');b.width=W;b.height=H;const bg=b.getContext('2d');bg.filter=`blur(${Math.round(Math.max(W,H)/90)}px)`;for(const ox of[-W,0,W])for(const oy of[-H,0,H])bg.drawImage(ti,ox,oy);
  const A=ag.getImageData(0,0,W,H),B=bg.getImageData(0,0,W,H),d=A.data,e=B.data;for(let i=0;i<d.length;i+=4)for(let c=0;c<3;c++)d[i+c]=Math.max(0,Math.min(255,d[i+c]-e[i+c]+128));ag.putImageData(A,0,0);return FOAMHP=a}
-async function makeReal(dark,v){window.__NOSH=1;let src;try{src=await makePng(v||'as',true)}finally{window.__NOSH=0}const w=src.width,h=src.height,sg=src.getContext('2d'),id=sg.getImageData(0,0,w,h),d=id.data;
+async function makeReal(dark,v,st){const CAT=!!(st&&st.cat);   // CAT: foto da catalogo (fondo bianco, colori puliti, grana fine)
+window.__NOSH=1;let src;try{src=await makePng(v||'as',true)}finally{window.__NOSH=0}const w=src.width,h=src.height,sg=src.getContext('2d'),id=sg.getImageData(0,0,w,h),d=id.data;
  // maschera della lastra (tutto ciò che non è fondo bianco)
  const mk=document.createElement('canvas');mk.width=w;mk.height=h;const mg=mk.getContext('2d'),md=mg.createImageData(w,h);
  for(let i=0;i<d.length;i+=4){const dv=765-(d[i]+d[i+1]+d[i+2]);if(dv>6){md.data[i+3]=Math.min(255,dv*6)}}mg.putImageData(md,0,0);
  // grana del foam: rumore fine a due scale, solo dentro la lastra
  const nz=document.createElement('canvas');nz.width=w;nz.height=h;const ng=nz.getContext('2d');ng.fillStyle=ng.createPattern(noiseTile(),'repeat');ng.fillRect(0,0,w,h);
  const n2=document.createElement('canvas');n2.width=w;n2.height=h;const n2g=n2.getContext('2d');n2g.filter='blur(1.2px)';n2g.drawImage(nz,0,0);n2g.filter='none';n2g.globalAlpha=.55;n2g.drawImage(nz,0,0);n2g.globalAlpha=1;n2g.globalCompositeOperation='destination-in';n2g.drawImage(mk,0,0);
- const pad=Math.round(Math.max(w,h)*.14),W=w+pad*2,H=h+pad*2,o=document.createElement('canvas');o.width=W;o.height=H;const g=o.getContext('2d');
+ const pad=Math.round(Math.max(w,h)*(CAT?.05:.14)),W=w+pad*2,H=h+pad*2,o=document.createElement('canvas');o.width=W;o.height=H;const g=o.getContext('2d');
  // fondo da studio
- const bg=dark?g.createLinearGradient(0,0,0,H):g.createRadialGradient(W*.5,H*.42,Math.min(W,H)*.1,W*.5,H*.5,Math.max(W,H)*.75);if(dark){bg.addColorStop(0,'#4a4645');bg.addColorStop(.55,'#2a2726');bg.addColorStop(1,'#121011')}else{bg.addColorStop(0,'#ffffff');bg.addColorStop(1,'#eceef1')}g.fillStyle=bg;g.fillRect(0,0,W,H);
+ const bg=dark?g.createLinearGradient(0,0,0,H):g.createRadialGradient(W*.5,H*.42,Math.min(W,H)*.1,W*.5,H*.5,Math.max(W,H)*.75);if(dark){bg.addColorStop(0,'#4a4645');bg.addColorStop(.55,'#2a2726');bg.addColorStop(1,'#121011')}else if(CAT){bg.addColorStop(0,'#ffffff');bg.addColorStop(1,'#ffffff')}else{bg.addColorStop(0,'#ffffff');bg.addColorStop(1,'#eceef1')}g.fillStyle=bg;g.fillRect(0,0,W,H);
  // ombre: ampia e morbida + contatto stretta
  const sh=document.createElement('canvas');sh.width=W;sh.height=H;const shg=sh.getContext('2d');shg.drawImage(mk,pad,pad);shg.globalCompositeOperation='source-in';shg.fillStyle=dark?'#000':'#1d2433';shg.fillRect(0,0,W,H);
- const bl=Math.max(w,h);g.save();g.globalAlpha=dark?.7:.30;g.filter=`blur(${Math.round(bl*.03)}px)`;g.drawImage(sh,bl*.01,bl*.028);g.restore();
- g.save();g.globalAlpha=dark?.8:.45;g.filter=`blur(${Math.round(bl*.007)}px)`;g.drawImage(sh,0,bl*.007);g.restore();
+ const bl=Math.max(w,h);g.save();g.globalAlpha=dark?.7:CAT?.10:.30;g.filter=`blur(${Math.round(bl*.03)}px)`;g.drawImage(sh,bl*.01,bl*.028);g.restore();
+ g.save();g.globalAlpha=dark?.8:CAT?.28:.45;g.filter=`blur(${Math.round(bl*.007)}px)`;g.drawImage(sh,0,bl*.007);g.restore();
  // lastra, grana e luce diffusa dall'alto
  const tmp=document.createElement('canvas');tmp.width=w;tmp.height=h;const tg=tmp.getContext('2d');tg.drawImage(src,0,0);
  tg.globalCompositeOperation='destination-in';tg.drawImage(mk,0,0);g.drawImage(tmp,pad,pad);
- g.save();g.globalCompositeOperation='overlay';g.globalAlpha=.25;g.drawImage(n2,pad,pad);g.restore();
+ g.save();g.globalCompositeOperation='overlay';g.globalAlpha=CAT?.08:.25;g.drawImage(n2,pad,pad);g.restore();
  // pori aperti della schiuma: micro-cellette scure con bordo chiaro, di misure diverse (aspetto spugnoso)
  const po=document.createElement('canvas');po.width=w;po.height=h;const pg=po.getContext('2d'),sc2=Math.max(1,w/1400),N=Math.round(w*h/10);
  // (pori: vedi trama fotografica sotto)
@@ -2179,11 +2180,11 @@ async function makeReal(dark,v){window.__NOSH=1;let src;try{src=await makePng(v|
  g.save();g.filter=`blur(${(.25*sc2).toFixed(2)}px)`;g.drawImage(po,pad,pad);g.restore();
  // trama fotografica reale del foam (celle aperte), ripetuta senza giunture e fusa con il colore di ogni strato
  {const ti=await foamHP();const tc=document.createElement('canvas');tc.width=w;tc.height=h;const tg2=tc.getContext('2d'),pat=tg2.createPattern(ti,'repeat'),ks=Math.max(.5,w/2600);pat.setTransform(new DOMMatrix([ks,0,0,ks,0,0]));tg2.fillStyle=pat;tg2.fillRect(0,0,w,h);tg2.globalCompositeOperation='destination-in';tg2.drawImage(mk,0,0);
-  g.save();g.globalCompositeOperation='overlay';g.globalAlpha=.95;g.drawImage(tc,pad,pad);g.restore()}
+  g.save();g.globalCompositeOperation='overlay';g.globalAlpha=CAT?.32:.95;g.drawImage(tc,pad,pad);g.restore()}
  // bordi leggermente morbidi: niente spigoli da disegno vettoriale
  const ed=document.createElement('canvas');ed.width=w;ed.height=h;const eg=ed.getContext('2d');eg.filter=`blur(${(1.1*sc2).toFixed(2)}px)`;eg.drawImage(mk,0,0);eg.filter='none';eg.globalCompositeOperation='source-out';eg.drawImage(mk,0,0);
  g.save();g.globalCompositeOperation='multiply';g.globalAlpha=.25;g.drawImage(ed,pad,pad);g.restore();
- const lt=document.createElement('canvas');lt.width=w;lt.height=h;const lg=lt.getContext('2d'),gr=lg.createLinearGradient(0,0,w*.35,h);gr.addColorStop(0,'rgba(255,255,255,.30)');gr.addColorStop(.5,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(0,0,20,.22)');lg.fillStyle=gr;lg.fillRect(0,0,w,h);lg.globalCompositeOperation='destination-in';lg.drawImage(mk,0,0);
+ const lt=document.createElement('canvas');lt.width=w;lt.height=h;const lg=lt.getContext('2d'),gr=lg.createLinearGradient(0,0,w*.35,h);gr.addColorStop(0,`rgba(255,255,255,${CAT?.22:.30})`);gr.addColorStop(.5,'rgba(255,255,255,0)');gr.addColorStop(1,`rgba(0,0,20,${CAT?.10:.22})`);lg.fillStyle=gr;lg.fillRect(0,0,w,h);lg.globalCompositeOperation='destination-in';lg.drawImage(mk,0,0);
  g.save();g.globalCompositeOperation='soft-light';g.drawImage(lt,pad,pad);g.restore();
  return o}
 window.makeReal=makeReal;
@@ -2271,7 +2272,7 @@ window.__setVx=u=>{S.vx=u||'';persist()}; /* link Vectary del modello (vista rea
 $('vCat').onclick=()=>{AMF=false;yaw=45;elev=18;Z=1;PX=0;PY=0;angUI();setView('as');amfBtns();$('vCatDl').hidden=false;draw()};
 $('vTop').onclick=()=>{ONLYTP=!ONLYTP;draw()};
 $('vCatDl').onclick=async()=>{const bt=$('vCatDl');bt.disabled=true;try{const nm=(S.name||'materasso').replace(/[^\w\-àèéìòù ]+/gi,'').trim().replace(/\s+/g,'_')+'_catalogo'+(ONLYTP?'_solo_topper':'')+'.png';
-  const c=await makeReal(false,'as'),blob=await new Promise(r=>c.toBlob(r,'image/png')),r=await saveFile(blob,nm);if(r==='fail'){$('ovT').textContent=nm;$('ovI').src=c.toDataURL('image/png');$('ovl').hidden=false}}finally{bt.disabled=false}};
+  const c=await makeReal(false,'as',{cat:1}),blob=await new Promise(r=>c.toBlob(r,'image/png')),r=await saveFile(blob,nm);if(r==='fail'){$('ovT').textContent=nm;$('ovI').src=c.toDataURL('image/png');$('ovl').hidden=false}}finally{bt.disabled=false}};
 $('vReal').onclick=()=>{
  const col=l=>l.c||l.box||((MAT.find(x=>x.id===l.m)||{}).c)||'#dddddd';
  const d={n:S.name||'Materasso',L:+S.L||190,W:+S.W||160,vx:S.vx||'',ml:(+MLS||0),ly:S.layers.map(l=>({...l,c:col(l)}))};
