@@ -544,9 +544,12 @@ addEventListener('resize',()=>{
   if(composer) composer.setSize(innerWidth,innerHeight);
 });
 
-let DIRTY=true;const dirty=()=>{DIRTY=true};
-['pointerdown','pointerup','wheel','keydown','input','change','click','resize'].forEach(ev=>addEventListener(ev,dirty,{passive:true,capture:true}));
-addEventListener('pointermove',e=>{if(e.buttons)DIRTY=true},{passive:true,capture:true});controls.addEventListener('change',dirty);
+let DIRTY=true,SHU=true,LM=0,PEND=false;const dirty=()=>{DIRTY=true},shu=()=>{DIRTY=true;SHU=true},cam=()=>{DIRTY=true;LM=performance.now()};
+// ombre ricalcolate solo quando cambia il materasso, non quando si gira la camera
+renderer.shadowMap.autoUpdate=false;
+['keydown','input','change','click','resize'].forEach(ev=>addEventListener(ev,shu,{passive:true,capture:true}));
+['pointerdown','pointerup','wheel'].forEach(ev=>addEventListener(ev,dirty,{passive:true,capture:true}));
+addEventListener('pointermove',e=>{if(e.buttons)cam()},{passive:true,capture:true});controls.addEventListener('change',cam);
 renderer.setAnimationLoop(()=>{
   if(HD){
     if(HD.pt.samples<MAXS){
@@ -559,9 +562,12 @@ renderer.setAnimationLoop(()=>{
   // si ridisegna solo quando qualcosa cambia (prima: 60 volte al secondo anche da fermo)
   const was=explode;explode+=(explodeT-explode)*0.12;if(Math.abs(explodeT-explode)<1e-4)explode=explodeT;
   const moved=controls.update();
-  if(!(DIRTY||moved||explode!==was))return;
-  DIRTY=false;place();
-  composer?composer.render():renderer.render(scene,camera);
+  const now=performance.now();if(moved||explode!==was)LM=now;
+  // in movimento: immagine veloce senza occlusione; da fermo (dopo 0,2 s) una sola immagine di qualità piena
+  const fast=composer&&now-LM<200;
+  if(!(DIRTY||moved||explode!==was||(PEND&&!fast)))return;
+  DIRTY=false;place();if(SHU||explode!==was||!fast){renderer.shadowMap.needsUpdate=true;SHU=false}
+  if(fast){renderer.render(scene,camera);PEND=true}else{composer?composer.render():renderer.render(scene,camera);PEND=false}
 });
 </script>
 </body>
