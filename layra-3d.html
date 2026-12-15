@@ -180,6 +180,20 @@ function boxUV(geo,tile=0.12){
 }
 // resa poliuretano per tipo: PU/HR porosa e opaca · memory più chiusa e vellutata · gel liscio con leggero riflesso
 const FOAM={pu:{r:0.95,n:1,sh:0.75,cc:0},mem:{r:0.82,n:0.7,sh:0.9,cc:0},gel:{r:0.6,n:0.45,sh:0.4,cc:0.25}};
+// trama fotografica: piano (top) e lati (side) da immagini reali, con i pori della schiuma sul secondo canale UV
+const TXL=new THREE.TextureLoader(),TXC={};
+function photoTex(u){if(!TXC[u]){const t=TXL.load(u,()=>{try{DIRTY=true}catch(e){}});t.colorSpace=THREE.SRGBColorSpace;t.flipY=false;t.anisotropy=renderer.capabilities.getMaxAnisotropy();TXC[u]=t}return TXC[u]}
+function photoMat(m,g,tx){
+  const p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv,h=tx.z1-tx.z0;
+  g.setAttribute('uv1',uv.clone());
+  for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),ax=Math.abs(n.getX(i)),ay=Math.abs(n.getY(i)),az=Math.abs(n.getZ(i));
+    if(ay>=ax&&ay>=az)uv.setXY(i,(x+L/2)/L,(W/2-z)/W);
+    else if(az>=ax)uv.setXY(i,(x+L/2)/L,Math.max(0,Math.min(1,(tx.z1-y)/h)));
+    else uv.setXY(i,(W/2-z)/W,Math.max(0,Math.min(1,(tx.z1-y)/h))*.12)}
+  uv.needsUpdate=true;
+  const mk=(u)=>{const pr=pores.clone();pr.channel=1;pr.needsUpdate=true;const rm=roughMap.clone();rm.channel=1;rm.needsUpdate=true;
+    return new THREE.MeshPhysicalMaterial({color:'#ffffff',map:photoTex(u),roughness:0.9,roughnessMap:rm,metalness:0,normalMap:pr,normalScale:new THREE.Vector2(.22,.22),sheen:.25,sheenRoughness:.6,sheenColor:new THREE.Color('#9fc3e6'),specularIntensity:.3})};
+  const side=mk(tx.tex.side||tx.tex.top),top=mk(tx.tex.top);m.material=[side,top]}
 function foamMat(color,k=0.8,m){
   const f=FOAM[m]||FOAM.pu, kk=k*f.n;
   return new THREE.MeshPhysicalMaterial({
@@ -332,6 +346,11 @@ function notchDecals(obj,B,T,col){const ix=x=>Math.max(0,Math.min(N,Math.round((
 const ly=[...(D.ly||[])].reverse();              // dal basso verso l'alto
 let z=0, detail=0; const parts=[];
 ly.forEach(l=>{
+  if(!(l.grv&&l.grv.top)&&(Array.isArray(l.slots)&&l.slots.length||(Array.isArray(l.tcut)?l.tcut:l.tcut?[l.tcut]:[]).some(t=>!t.bot&&t.sh!=='line'))){
+    const SLW={h:[.6,2.2,.15],u:[.85,2.4,.2],r:[1.25,1.1,.9],s:[1.25,1.4,.6]},sl=[];
+    (l.slots||[]).forEach(e=>{const cm=Array.isArray(e)?e[0]:e,ty=Array.isArray(e)?e[1]:'u',q=SLW[ty]||SLW.u;sl.push([+cm,q[0],Math.min(q[1],(+l.h||5)*.45),q[2]])});
+    (Array.isArray(l.tcut)?l.tcut:l.tcut?[l.tcut]:[]).forEach(T=>{if(T.bot||T.sh==='line')return;(T.at||[]).forEach(cm=>sl.push([+cm,Math.max(.45,+T.w||.6),Math.min(+T.d||1.5,(+l.h||5)*.5),.12]))});
+    l={...l,grv:{...(l.grv||{}),top:{sl}}};delete l.slots;if(l.tcut&&!(Array.isArray(l.tcut)?l.tcut:[l.tcut]).some(t=>t.bot))delete l.tcut}
   const h=Math.max(0.005,(+l.h||2)/100), z0=z, z1=z+h;
   let bot=()=>z0, top=()=>z1; const holes=[];
   const conv=(n,base)=>i=>base+0.015*Math.sin(2*Math.PI*n*(xs[i]+L/2)/L);
@@ -353,10 +372,10 @@ ly.forEach(l=>{
   if(l.ribz){const zs=l.ribz, ph=x=>{for(const [a,b,n] of zs) if(x<=b) return (x-a)/(b-a)*n;return 0};
     top=i=>z1-0.012*(1-Math.pow(Math.abs(Math.sin(Math.PI*ph(X190(i)))),0.5));detail++}
   // fori e asole visti sui lati lunghi (canali passanti su tutta la larghezza): tondi, a chiave, rettangolari; quelli che toccano il bordo diventano tagli aperti
-  if(Array.isArray(l.fh)){const cuts=[],T0=top,B0=bot,ix=x=>Math.max(0,Math.min(N,Math.round((x+L/2)/L*N)));
+  const HD=[];if(Array.isArray(l.fh)){const cuts=[],T0=top,B0=bot,ix=x=>Math.max(0,Math.min(N,Math.round((x+L/2)/L*N)));
     l.fh.forEach(F=>{const bt=F.ref==='bot'||F.sh==='key'||F.sh==='slit';(F.at||[]).forEach(e=>{
       const c=Array.isArray(e)?e[0]:e,w=((Array.isArray(e)&&e[1]!=null)?e[1]:(F.w||1))/2,hh=(Array.isArray(e)&&e[2]!=null)?e[2]:(F.h||1),zo=+(F.z||0),x=-L/2+c/190*L,i=ix(x),ref=bt?B0(i):T0(i),Y=d=>ref+(bt?1:-1)*d/100;
-      if(F.sh==='circ'||F.sh==='key'){const r=w/100,cy=Y(F.sh==='key'?zo:zo+w);holes.push(new THREE.Path().absarc(x,cy,r,0,2*Math.PI,true));
+      if(F.sh==='circ'||F.sh==='key'){const r=w/100,cy=Y(F.sh==='key'?zo:zo+w);holes.push(new THREE.Path().absarc(x,cy,r,0,2*Math.PI,true));if(F.sh==='circ')HD.push([x,cy,r,F.col||'#5a6b70']);
         if(F.sh==='key')cuts.push({x0:x-0.0007,x1:x+0.0007,d:Math.max(0,zo)/100,bt})}
       else if(F.sh==='slit')cuts.push({x0:x-0.0009,x1:x+0.0009,d:hh/100,bt});
       else if(zo<=0.05)cuts.push({x0:x-w/100,x1:x+w/100,d:hh/100,bt});
@@ -400,9 +419,12 @@ ly.forEach(l=>{
     detail++;parts.push([G]);z=z1;return}
   const g=l.egg?(detail++,eggSlab(z0,h,l.egg)):layer(bot,top,holes);
   let post=null;
+  // fori laterali ben visibili: fondo scuro dentro il foro, su entrambi i lati lunghi
+  if(HD.length){post=m=>{HD.forEach(([x,cy,r,col])=>{const mt=new THREE.MeshStandardMaterial({color:new THREE.Color(col).multiplyScalar(.55),roughness:1});
+    [W/2-0.004,-W/2+0.004].forEach((zz,k)=>{const g2=new THREE.CircleGeometry(r*.98,24);const d=new THREE.Mesh(g2,mt);d.position.set(x,cy,zz);if(k)d.rotation.y=Math.PI;m.add(d)})})}}
   if(l.m==='lat'&&(l.hp||l.hr)){const hp=+(l.hp||15),hr=+(l.hr||2.2);post=m=>{const pg=new THREE.PlaneGeometry(L,W);pg.rotateX(-Math.PI/2);pg.translate(0,z1+0.0006,0);m.add(new THREE.Mesh(pg,pinholeMat(l.c||'#f1e9d2',hp,hr)))};detail++}
   if(NOTCH.b.length||NOTCH.t.length){const p0=post,B2=bot,T2=top,hc=l.hookC;post=m=>{if(p0)p0(m);notchDecals(m,B2,T2,hc)}}
-  parts.push([g,l.c||l.box||'#dddddd',smooth?0.6:0.8,l.m,post,!!l.fiber]);
+  parts.push([g,l.c||l.box||'#dddddd',smooth?0.6:0.8,l.m,post,!!l.fiber,l.tex?{tex:l.tex,z0,z1}:null]);
   z=z1;
 });
 if(!parts.length) parts.push([new THREE.BoxGeometry(L,0.2,W).translate(0,0.1,0),'#dddddd']);
@@ -412,9 +434,10 @@ const MTODO={mz:'moduli a zone',gran:'agglomerato',rail:'base a vasca',air:'cana
 const miss=[];(D.ly||[]).forEach(l=>{const w=[];if(MTODO[l.m])w.push(MTODO[l.m]);for(const k in TODO)if(l[k]&&!(k==='wa'&&(l.pt||l.pb)))w.push(TODO[k]);if(w.length)miss.push((l.lab||l.m)+': '+[...new Set(w)].join(', '))});
 document.getElementById('sub').innerHTML=miss.length?'<span style="color:#b5541c">Vista 3D semplificata: non ancora riprodotti</span><br>'+miss.map(t=>t.replace(/[<>&]/g,'')).join('<br>'):(detail?'Sagomature, curve e fori letti dai dati di Layra':'Spessori e colori reali · lastre piane');
 const mats=[], meshes=[];let SPR=null;
-for(const [g,c,k,mt,post,fib] of parts){
+for(const [g,c,k,mt,post,fib,tx] of parts){
   if(g&&g.isObject3D){if(g.userData.im&&!SPR)SPR={i:meshes.length,im:g.userData.im,h:g.userData.h};meshes.push(g);scene.add(g);continue}
   const m=new THREE.Mesh(g,fib?coirMat(c):foamMat(c,k,mt)); m.castShadow=m.receiveShadow=true;
+  if(tx&&tx.tex)photoMat(m,g,tx);
   if(post)post(m);
   mats.push(m.material); meshes.push(m); scene.add(m);
 }
